@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon entraînement de français</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* VOICE: calme, encourageant, une chose à la fois
+   IDEA: un carnet d'entraînement, une marche après l'autre
+   PICTURE: la barre de progression de la séance
+   COLOUR and TYPE: vert sapin, blanc, jaune surligneur ; Lexend pour la lisibilité
+   LAYOUT: une colonne, une question par écran, gros boutons */
+:root{--bg:#f4f6f3;--card:#fff;--ink:#16232a;--soft:#5b6b70;--line:#d7e2df;--brand:#0e5e63;--brand2:#e2f0ee;--mark:#ffe066;--ok:#1b7f4b;--okbg:#e6f6ec;--ko:#c2410c;--kobg:#fdeee6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:clip}
+header{background:var(--brand);color:#fff;padding:18px max(5vw,16px)}
+header h1{margin:0;font-size:clamp(22px,5vw,30px);line-height:1.15}
+header p{margin:4px 0 0;opacity:.9;font-size:15px}
+main{max-width:720px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+h2{font-size:22px;margin:0 0 8px;line-height:1.2}
+.lead{color:var(--soft);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.btn{border:0;border-radius:12px;padding:13px 18px;font:600 16px Lexend,sans-serif;min-height:48px;cursor:pointer;touch-action:manipulation}
+.main{background:var(--brand);color:#fff}.ghost{background:var(--brand2);color:var(--brand)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.opt:focus-visible,.seg:focus-visible,select:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+select{font:17px Lexend,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);width:100%;min-height:48px;background:#fff}
+.sean{display:flex;gap:14px;align-items:center}
+.sean .n{flex:none;width:44px;height:44px;border-radius:50%;background:var(--brand2);color:var(--brand);display:grid;place-items:center;font-weight:700}
+.sean.done .n{background:var(--ok);color:#fff}
+.sean div{flex:1}.sean b{display:block}.sean small{color:var(--soft)}
+.week{font-weight:700;color:var(--brand);margin:18px 0 8px}
+.locked{opacity:.55}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 16px}.bar i{display:block;height:100%;background:var(--brand);transition:width .3s}
+.sent{background:var(--bg);border-left:4px solid var(--mark);padding:12px 14px;border-radius:8px;margin:10px 0 14px;font-size:17px}
+mark{background:var(--mark);padding:0 3px;border-radius:3px;font-weight:600}
+.q{font-weight:600;margin:0 0 10px}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;font:17px Lexend,sans-serif;min-height:50px;cursor:pointer;touch-action:manipulation}
+.opt.sel,.seg.sel{border-color:var(--brand);background:var(--brand2)}
+.opt.good,.seg.good{border-color:var(--ok);background:var(--okbg)}
+.opt.bad,.seg.bad{border-color:var(--ko);background:var(--kobg)}
+.seg{display:block;width:100%;text-align:left;background:#fff;border:2px dashed var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;font:16px Lexend,sans-serif;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+.seg.miss{border-style:solid;border-color:var(--ok)}
+.hint{background:#fff8db;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px}
+.fb{border-radius:12px;padding:12px 14px;margin-top:12px}.fb.good{background:var(--okbg)}.fb.bad{background:var(--kobg)}
+.fb p{margin:0}
+.tag{display:inline-block;background:var(--brand2);color:var(--brand);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-bottom:6px}
+.rule{background:var(--brand2);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.rule p{margin:4px 0}
+textarea{width:100%;min-height:90px;font:16px Lexend,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line)}
+.model{background:var(--okbg);border-radius:10px;padding:10px 12px;margin-top:8px}
+.code{font:600 18px Lexend,sans-serif;background:var(--brand2);border-radius:10px;padding:12px;text-align:center;letter-spacing:.5px}
+.small{font-size:14px;color:var(--soft)}
+.big{font-size:28px;font-weight:700;margin:4px 0}
+.text{font-size:16px;line-height:1.65}
+.text p{margin:0 0 10px;text-indent:1.2em}
+.note{font-size:13px;color:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mon entraînement de français</h1>
+  <p id="hello">Terminale SG – 15 minutes par séance</p>
+</header>
+<main id="app"></main>
+
+<script>
+{
+const ELEVES={"Roukaya":"A","Ali Assaf":"A","Zahraa Mokaddem":"A","Zahraa Zalzali":"A",
+"Mohamad Fawaz":"B","Chahed":"B","Ali Hammoud":"B","Adam":"B","Hawraa":"B","Rawan":"B","Zahraa Darbaj":"B","Mohamad Ghrayeb":"B","Zeina":"B",
+"Mohamad Maatouk":"C","Jawad":"C","Hussein Dor":"C"};
+
+const SEANCES=[
+{id:"s1",sem:1,titre:"Nom, adjectif, verbe ou adverbe ?",obj:"Reconnaître la classe d'un mot et trouver le nom qu'un adjectif qualifie.",
+ regle:["<b>Nom</b> : on peut mettre <i>un, une, le, la</i> devant (une calamité).","<b>Adjectif</b> : il donne une qualité à un nom (une période <i>merveilleuse</i>).","<b>Verbe</b> : il se conjugue (ils émerveillent, il émerveillait).","<b>Adverbe</b> : il ne change jamais ; souvent en <i>-ment</i> (massivement)."],
+ src:"Phrases tirées du livret, révision n°3 (parfois raccourcies).",
+ meta:9,
+ items:[
+ {t:"qcm",s:"La petite enfance est une période <mark>merveilleuse</mark> où tout paraît magique.",q:"Quelle est la classe du mot surligné ?",o:["adjectif","nom","verbe","adverbe"],e:"« Merveilleuse » donne une qualité au nom « période » : c'est un adjectif.",h:"Essaie : « une période… » + le mot. Il dit comment est la période."},
+ {t:"qcm",s:"Cet adolescent rebelle est une véritable <mark>calamité</mark> pour sa famille.",q:"Quelle est la classe du mot surligné ?",o:["nom","adjectif","verbe","adverbe"],e:"On peut dire « une calamité » : c'est un nom.",h:"Peut-on mettre « une » devant ce mot ?"},
+ {t:"qcm",s:"Les jeunes enfants sont des êtres innocents qui <mark>émerveillent</mark> leurs parents.",q:"Quelle est la classe du mot surligné ?",o:["verbe","adjectif","nom","adverbe"],e:"« Émerveillent » se conjugue (ils émerveillent, ils émerveillaient) : c'est un verbe.",h:"Peut-on le mettre à l'imparfait ?"},
+ {t:"qcm",s:"Ce nourrisson rayonne de bonheur et <mark>illumine</mark> toute la maison.",q:"Quelle est la classe du mot surligné ?",o:["verbe","nom","adjectif","adverbe"],e:"« Illumine » se conjugue (il illuminait) : c'est un verbe.",h:"Qui illumine ? Le nourrisson. Le mot dit ce qu'il fait."},
+ {t:"qcm",s:"L'adolescence est une période tumultueuse, <mark>souvent</mark> vécue comme un véritable supplice.",q:"Quelle est la classe du mot surligné ?",o:["adverbe","adjectif","nom","verbe"],e:"« Souvent » ne change jamais de forme : c'est un adverbe.",h:"Ce mot peut-il se mettre au féminin ou au pluriel ?"},
+ {t:"qcm",s:"Ces adolescents courageux s'engagent <mark>massivement</mark> pour des causes nobles.",q:"Quelle est la classe du mot surligné ?",o:["adverbe","adjectif","verbe","nom"],e:"Terminaison en -ment et forme invariable : c'est un adverbe.",h:"Regarde la fin du mot."},
+ {t:"qcm",s:"Cet adolescent rebelle est une véritable calamité pour sa famille <mark>désespérée</mark>.",q:"Quel nom l'adjectif « désespérée » qualifie-t-il ?",o:["famille","adolescent","calamité"],oC:["famille","adolescent"],e:"C'est la famille qui est désespérée. L'accord le confirme : féminin singulier, comme « famille ».",h:"Pose la question : qui est désespéré ?"},
+ {t:"qcm",s:"Ce vieillard magnifique garde une sagesse <mark>précieuse</mark>.",q:"Quel nom l'adjectif « précieuse » qualifie-t-il ?",o:["sagesse","vieillard"],e:"C'est la sagesse qui est précieuse (féminin, comme « sagesse »).",h:"Qu'est-ce qui est précieux ? Regarde aussi le féminin."},
+ {t:"qcm",s:"L'âge adulte est une phase épuisante, accablée de responsabilités <mark>écrasantes</mark>.",q:"Quel nom l'adjectif « écrasantes » qualifie-t-il ?",o:["responsabilités","phase","âge"],oC:["responsabilités","âge"],e:"« Écrasantes » est au féminin pluriel, comme « responsabilités » : ce sont les responsabilités qui écrasent.",h:"L'adjectif est au pluriel : cherche un nom au pluriel."},
+ {t:"qcm",s:"Les <mark>jeunes</mark> enfants sont des êtres innocents et touchants.",q:"Ici, « jeunes » est un adjectif. Quel nom qualifie-t-il ?",o:["enfants","êtres"],e:"« Jeunes » est placé devant « enfants » : ce sont les enfants qui sont jeunes. Attention : « jeune » peut être un adjectif (de jeunes enfants) ou un nom (les jeunes).",h:"Qu'est-ce qui est jeune dans cette phrase ?",m:"J'ai posé la question « qu'est-ce qui est jeune ? », puis j'ai regardé le nom placé juste après."},
+ {t:"qcm",lang:1,s:"Ces adolescents courageux, souvent passionnés et créatifs, ___ massivement pour des causes nobles.",q:"Choisis la bonne forme du verbe.",o:["s'engagent","s'engage"],e:"Le sujet est « Ces adolescents » (pluriel). Les mots placés entre le sujet et le verbe ne changent rien.",h:"Qui s'engage ? Cherche le sujet au début de la phrase."},
+ {t:"qcm",lang:1,s:"Certains vieillards admirables ___ conserver une dignité précieuse.",q:"Choisis la bonne forme du verbe.",o:["savent","sait"],e:"Sujet : « certains vieillards » (pluriel) → savent.",h:"Le sujet est-il singulier ou pluriel ?"},
+ {t:"qcm",lang:1,s:"Les jeunes, imprudents et étourdis, ___ trop souvent cette sagesse.",q:"Choisis la bonne forme du verbe.",o:["méprisent","méprise"],e:"Sujet : « Les jeunes » (pluriel) → méprisent.",h:"Ne te laisse pas distraire par les mots entre les virgules."}
+ ],
+ expliqueA:{q:"Explique en une phrase comment tu sais que « jeunes » est un adjectif dans « les jeunes enfants », mais un nom dans « les jeunes ont tout ».",m:"Dans « les jeunes enfants », « jeunes » est placé devant le nom « enfants » et lui donne une qualité : c'est un adjectif. Dans « les jeunes ont tout », il est seul après le déterminant et il est sujet du verbe : c'est un nom."}
+},
+{id:"s2",sem:1,titre:"Anaphore, parallélisme, antithèse ou addition ?",obj:"Ne plus confondre quatre procédés proches.",
+ regle:["<b>Anaphore</b> : le <i>même mot</i> revient au début (tellement plus…, tellement plus…).","<b>Parallélisme</b> : la <i>même construction</i> revient, avec des mots différents.","<b>Antithèse</b> : deux idées <i>contraires</i> sont rapprochées (hier / demain).","<b>Addition</b> : on <i>ajoute</i> une idée (non seulement… mais aussi ; de plus). Ici, « mais » n'oppose pas !"],
+ src:"Extraits du livret (Paillereau ; Hélie de Saint-Marc ; révision n°5) et phrases d'entraînement.",
+ meta:5,
+ items:[
+ {t:"qcm",s:"« Les autres », tellement plus beaux, tellement plus bronzés, tellement plus séduisants, ne cesseront de nous observer… <span class='small'>(Paillereau)</span>",q:"Quel procédé reconnais-tu ?",o:["une anaphore","une antithèse","une addition"],e:"« Tellement plus » est répété au début de chaque groupe : c'est une anaphore.",h:"Quel mot revient au début de chaque groupe ?"},
+ {t:"qcm",s:"Oui, nous vivons une période difficile où le matérialisme l'emporte sur les forces de l'esprit. Oui, nous vivons une période difficile où il est toujours question de droit et jamais de devoir. <span class='small'>(Hélie de Saint-Marc)</span>",q:"Quel procédé reconnais-tu ?",o:["une anaphore","une addition","une antithèse"],e:"« Oui, nous vivons une période difficile où » est répété en tête de phrase : c'est une anaphore. Elle martèle l'idée.",h:"Regarde le début des deux phrases."},
+ {t:"qcm",s:"Vieillir, c'est voir ses printemps se changer en automnes, ses certitudes en questions, ses forces en sagesse. <span class='small'>(révision n°5)</span>",q:"Quel procédé reconnais-tu ?",o:["un parallélisme","une anaphore","une addition"],oC:["un parallélisme","une addition"],e:"La même construction « ses… en… » revient trois fois avec des mots différents : c'est un parallélisme.",h:"Les mots changent, mais le moule de la phrase est-il le même ?"},
+ {t:"qcm",s:"Les vérités d'hier deviennent les erreurs de demain. <span class='small'>(révision n°5)</span>",q:"Quel procédé reconnais-tu ?",o:["une antithèse","un parallélisme","une addition"],e:"« Vérités / erreurs » et « hier / demain » sont des contraires : c'est une antithèse.",h:"Cherche des mots de sens contraire."},
+ {t:"qcm",s:"Les grands-parents ne transmettent pas seulement des souvenirs, mais aussi des valeurs. <span class='small'>(phrase d'entraînement)</span>",q:"Quel procédé reconnais-tu ?",o:["une addition","une antithèse","une anaphore"],e:"« Pas seulement… mais aussi » ajoute une deuxième idée à la première. Souvenirs et valeurs ne s'opposent pas : c'est une addition.",h:"Les deux idées s'opposent-elles, ou s'ajoutent-elles ?"},
+ {t:"qcm",s:"Non seulement la retraite libère du temps, mais elle permet aussi de transmettre son expérience. <span class='small'>(phrase d'entraînement)</span>",q:"Quel procédé reconnais-tu ?",o:["une addition","une antithèse","un parallélisme"],oC:["une addition","une antithèse"],e:"Piège : « mais » n'oppose pas ici. « Non seulement… mais aussi » ajoute un avantage à un autre : c'est une addition.",h:"Est-ce que la deuxième idée contredit la première ?",m:"J'ai repéré « non seulement… mais aussi », puis je me suis demandé si les deux idées étaient contraires : non, elles s'ajoutent."},
+ {t:"qcm",s:"« Et l'on voit de la flamme aux yeux des jeunes gens, / Mais dans l'œil du vieillard on voit de la lumière. » <span class='small'>(Victor Hugo, cité par Paillereau)</span>",q:"Quel procédé reconnais-tu ?",o:["une antithèse","une anaphore","une addition"],e:"Les jeunes gens s'opposent au vieillard, la flamme à la lumière : c'est une antithèse.",h:"Qui est opposé à qui ?"},
+ {t:"qcm",lang:1,s:"L'expérience et la sagesse des aînés ___ les jeunes.",q:"Choisis la bonne forme du verbe.",o:["guident","guide"],e:"Deux sujets (l'expérience ET la sagesse) → verbe au pluriel : guident.",h:"Combien de sujets ?"},
+ {t:"qcm",lang:1,s:"Chacun des jeunes ___ son propre rythme.",q:"Choisis la bonne forme du verbe.",o:["a","ont"],e:"Le sujet est « chacun », toujours singulier → a.",h:"Le vrai sujet est « chacun », pas « jeunes »."},
+ {t:"qcm",lang:1,s:"Les vérités d'hier ___ les erreurs de demain.",q:"Choisis la bonne forme du verbe.",o:["deviennent","devient"],e:"Sujet : « Les vérités » (pluriel) → deviennent.",h:"Qui devient ? Cherche le nom au début."}
+ ],
+ expliqueA:{q:"Explique pourquoi « non seulement… mais aussi » n'est pas une antithèse.",m:"Une antithèse rapproche deux idées contraires. Avec « non seulement… mais aussi », la deuxième idée ne contredit pas la première : elle s'y ajoute. C'est donc une addition, même si on y trouve le mot « mais »."}
+},
+{id:"s3",sem:1,titre:"Relever une structure en entier",obj:"Ne pas s'arrêter au premier morceau : un procédé se relève en entier.",
+ regle:["Un procédé, c'est ce qui <b>se répète</b> ou ce qui <b>s'oppose</b>.","Si tu ne relèves qu'un morceau, on ne voit ni la répétition ni l'opposition : le relevé est faux.","Touche <b>tous</b> les morceaux qui forment la structure, puis vérifie."],
+ src:"Extraits du livret : révision n°5 ; Combaz (texte d'inférence 2) ; Hélie de Saint-Marc ; Avanzini (révision n°8).",
+ meta:2,
+ items:[
+ {t:"tap",c:"Relève le parallélisme en entier.",segs:["Vieillir,","c'est voir ses printemps se changer en automnes,","ses certitudes en questions,","ses forces en sagesse."],ok:[1,2,3],e:"La construction « ses… en… » revient trois fois : il faut relever les trois.",h:"Cherche tous les morceaux bâtis sur « ses… en… »."},
+ {t:"tap",c:"Relève en entier la construction qui se répète (« Si…, c'est que… »).",segs:["J'en conviens, ou plutôt je conviens que le vieillard est par nature têtu et prudent.","Mais quant au reste, allons, ne cherchons pas à justifier notre égoïsme par tant d'hypocrisie !","Si les vieillards réclament l'attention,","c'est qu'ils en manquent.","Si leurs maux physiques les préoccupent,","c'est qu'ils ont peur de nous devenir à charge."],ok:[2,3,4,5],e:"La structure complète est « Si…, c'est que… », deux fois : quatre morceaux. Relever « Si les vieillards réclament l'attention » seul ne suffit pas.",h:"La structure a deux parties (« Si… » et « c'est que… ») et elle revient deux fois."},
+ {t:"tap",c:"Relève toutes les phrases bâties sur « nous vivons une période difficile où ».",segs:["Je dirai donc que nous vivons une période difficile où les bases de ce qu'on appelait la Morale […] sont remises constamment en cause.","Dans ces domaines, de terribles questions nous attendent dans les décennies à venir.","Oui, nous vivons une période difficile où l'individualisme systématique, le profit à n'importe quel prix, le matérialisme, l'emportent sur les forces de l'esprit.","Oui, nous vivons une période difficile où il est toujours question de droit et jamais de devoir et où la responsabilité tend à être occultée."],ok:[0,2,3],e:"La formule revient trois fois, et pas seulement avec « Oui » : la première se cache après « je dirai donc que ».",h:"Lis chaque phrase en entier : la formule n'est pas toujours au tout début.",m:"J'ai cherché la formule mot à mot dans chaque phrase, pas seulement au début."},
+ {t:"tap",c:"Relève en entier l'opposition « certains… / d'autres… ».",segs:["On concédera volontiers que ce n'est pas une question d'âge civil.","Encore très jeunes, certains sont adultes bien avant d'avoir atteint la majorité civile,","tandis que d'autres, qui déjà la possèdent, ne sont point encore adultes ;","ils se demandent et l'on se demande s'ils y parviendront et quand."],ok:[1,2],e:"L'opposition a deux côtés : « certains sont adultes… » et « tandis que d'autres… ne sont point encore adultes ». Il faut les deux.",h:"Une opposition se relève toujours avec ses deux côtés."},
+ {t:"qcm",lang:1,s:"Si les vieillards ___ l'attention, c'est qu'ils en manquent.",q:"Choisis la bonne forme du verbe.",o:["réclament","réclame"],e:"Sujet : « les vieillards » (pluriel) → réclament.",h:"Qui réclame ?"},
+ {t:"qcm",lang:1,s:"Certains ___ adultes bien avant la majorité civile.",q:"Choisis la bonne forme du verbe.",o:["sont","est"],e:"« Certains » est pluriel → sont.",h:"« Certains » : un seul ou plusieurs ?"},
+ {t:"qcm",lang:1,s:"Le profit et le matérialisme ___ sur les forces de l'esprit.",q:"Choisis la bonne forme du verbe.",o:["l'emportent","l'emporte"],e:"Deux sujets (le profit ET le matérialisme) → pluriel.",h:"Compte les sujets."}
+ ],
+ expliqueA:{q:"Explique pourquoi il faut relever un parallélisme en entier.",m:"Le parallélisme repose sur la répétition d'une même construction. Si on n'en relève qu'une partie, on ne montre pas ce qui se répète, donc on ne prouve pas le procédé."}
+},
+{id:"s4",sem:1,facultative:1,titre:"Un vrai questionnaire",obj:"Réinvestir sur un extrait du livret, avec ses propres questions.",
+ regle:["Lis le texte une fois en entier.","Pour chaque question, cherche d'abord dans le paragraphe indiqué.","Écris ta réponse, puis compare avec le corrigé et dis honnêtement si tu avais trouvé."],
+ src:"Gabriel Paillereau, www.ephygie.com, mai 2013 (livret, texte d'inférence 1, 1er et 3e paragraphes).",
+ texte:"<p>Depuis des années, l'été s'accompagne d'une pression médiatique prônant un corps parfait et des régimes miracles, instaurant une pression sociale sur l'apparence, « les autres », tellement plus beaux, tellement plus bronzés, tellement plus séduisants, ne cesseront de nous observer, de nous jauger, de nous railler, au point de nous ôter toute envie de nous montrer par peur du ridicule… Ce culte de la jeunesse s'est considérablement enrichi ces dernières années, sous l'empire du « bien manger », du « bien bouger », du « bien se détendre ».</p><p class='small'>[…]</p><p>Mais ce n'est pas ainsi, hélas, que raisonne notre Société « moderne » : jeune, il faut être jeune ou, tout au moins, le paraître. Passé un âge qui diminue d'année en année, on est « has been », on a été, on est… « vieux » ! La dérive « jeuniste » a des conséquences graves : au travail, elle se traduit par la mise à l'écart brutale et définitive de personnes de plus en plus âgées, sous le faux prétexte qu'en raison de leur « âge », elles sont « dépassées », sous-productives, non rentables…</p>",
+ meta:-1,
+ items:[
+ {t:"open",q:"Question 2b — Relevez une figure de style récurrente ainsi qu'un terme à connotation affective dans le premier paragraphe.",c:"Figure récurrente : l'anaphore « tellement plus » (tellement plus beaux, tellement plus bronzés, tellement plus séduisants). Terme affectif : « peur » (par peur du ridicule)."},
+ {t:"open",q:"Question 3a — Relevez un connecteur qui introduit le troisième paragraphe.",c:"« Mais » (opposition)."},
+ {t:"open",q:"Question 3c — Relevez les termes à sens négatif associés aux vieux dans le même paragraphe.",c:"« has been », « vieux », « dépassées », « sous-productives », « non rentables »."},
+ {t:"open",q:"Question 3d — Justifiez l'emploi des guillemets dans ce paragraphe.",c:"L'auteur reprend les mots qu'emploie la société « jeuniste » (« moderne », « has been », « vieux », « dépassées ») sans les accepter : il prend ses distances avec ces mots, avec ironie, pour les critiquer."}
+ ]}
+];
+
+const LS={get(k,d){try{const v=localStorage.getItem('remed_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('remed_'+k,JSON.stringify(v))}catch(e){}}};
+const app=document.getElementById('app');
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let nom=LS.get('nom',null), done=LS.get('done',{}), run=null;
+const groupe=()=>ELEVES[nom]||'B';
+const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+
+function home(){
+  if(!nom){
+    app.innerHTML='<div class="card"><h2>Bienvenue !</h2><p class="lead">Choisis ton nom pour commencer. Tu ne le feras qu’une fois sur ce téléphone.</p><select id="nomSel"><option value="">— Mon nom —</option>'+Object.keys(ELEVES).sort((a,b)=>a.localeCompare(b,'fr')).map(n=>'<option>'+esc(n)+'</option>').join('')+'</select><div class="row"><button class="btn main" id="go" disabled>C’est moi</button></div></div>';
+    const s=document.getElementById('nomSel');s.onchange=()=>{document.getElementById('go').disabled=!s.value};
+    document.getElementById('go').onclick=()=>{nom=s.value;LS.set('nom',nom);home()};return;
+  }
+  document.getElementById('hello').textContent='Bonjour '+nom+' ! Une séance = 15 minutes.';
+  let h='<p class="lead">Fais les séances dans l’ordre. Quand tu as fini, envoie ton code à ton professeur sur WhatsApp.</p>';
+  const weeks=[...new Set(SEANCES.map(s=>s.sem))];
+  for(const w of weeks){
+    h+='<div class="week">Semaine '+w+'</div>';
+    SEANCES.filter(s=>s.sem===w).forEach((s,i)=>{const d=done[s.id];
+      h+='<div class="card sean'+(d?' done':'')+'"><div class="n">'+(d?'✓':(i+1))+'</div><div><b>'+(s.facultative?'Bonus – ':'Séance '+(i+1)+' – ')+esc(s.titre)+'</b><small>'+(d?'Faite le '+d.date+(d.t?' · '+d.s+'/'+d.t:''):esc(s.obj))+'</small></div><button class="btn '+(d?'ghost':'main')+'" data-go="'+s.id+'">'+(d?'Refaire':'Commencer')+'</button></div>'});
+  }
+  h+='<div class="card locked"><b>Semaine 2</b><br><small>Elle arrivera ici, au même lien.</small></div>';
+  h+='<p class="note">Ce n’est pas toi ? <a href="#" id="chg">Changer de nom</a></p>';
+  app.innerHTML=h;
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
+  document.getElementById('chg').onclick=e=>{e.preventDefault();nom=null;LS.set('nom',null);home()};
+  window.scrollTo(0,0);
+}
+
+function start(id){
+  const S=SEANCES.find(s=>s.id===id);
+  run={S,i:-1,score:0,total:0,log:[],metaDone:false};
+  intro();
+}
+function intro(){
+  const S=run.S;
+  app.innerHTML='<div class="card"><span class="tag">'+(S.facultative?'Séance bonus':'Séance')+'</span><h2>'+esc(S.titre)+'</h2><p class="lead">'+esc(S.obj)+'</p><div class="rule">'+S.regle.map(r=>'<p>'+r+'</p>').join('')+'</div>'+(S.texte?'<div class="text">'+S.texte+'</div><p class="note">'+esc(S.src)+'</p>':'<p class="note">'+esc(S.src)+'</p>')+'<div class="row"><button class="btn main" id="nx">J’ai lu, je commence</button><button class="btn ghost" id="bk">Retour</button></div></div>';
+  document.getElementById('nx').onclick=next;document.getElementById('bk').onclick=home;window.scrollTo(0,0);
+}
+function next(){run.i++;if(run.i>=run.S.items.length)return end();show()}
+function head(){const n=run.S.items.length;return '<div class="small">Question '+(run.i+1)+' sur '+n+'</div><div class="bar"><i style="width:'+(100*(run.i)/n)+'%"></i></div>'}
+function hintHtml(it){if(!it.h)return '';return groupe()==='C'?'<div class="hint">💡 '+esc(it.h)+'</div>':'<button class="btn ghost" id="hb">Indice</button><div class="hint" id="ht" hidden>💡 '+esc(it.h)+'</div>'}
+function bindHint(){const b=document.getElementById('hb');if(b)b.onclick=()=>{document.getElementById('ht').hidden=false;b.remove()}}
+
+function show(){
+  const it=run.S.items[run.i];
+  if(it.t==='qcm')return showQcm(it);
+  if(it.t==='tap')return showTap(it);
+  if(it.t==='open')return showOpen(it);
+}
+function showQcm(it){
+  const opts=shuffle(groupe()==='C'&&it.oC?it.oC:it.o);let pick=null;
+  app.innerHTML='<div class="card">'+head()+(it.lang?'<span class="tag">Langue</span>':'')+'<div class="sent">'+it.s+'</div><p class="q">'+esc(it.q)+'</p>'+opts.map((o,j)=>'<button class="opt" data-j="'+j+'">'+esc(o)+'</button>').join('')+'<div class="row">'+hintHtml(it)+'</div><div class="row"><button class="btn main" id="ck" disabled>Vérifier</button></div><div id="fb"></div></div>';
+  fixHintRow();bindHint();
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.disabled)return;pick=+b.dataset.j;app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('ck').disabled=false});
+  document.getElementById('ck').onclick=()=>{
+    const ok=opts[pick]===it.o[0];run.total++;if(ok)run.score++;run.log.push({q:it.s.replace(/<[^>]+>/g,'')+' — '+it.q,r:it.o[0],e:it.e,ok});
+    app.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;b.classList.remove('sel');if(opts[j]===it.o[0])b.classList.add('good');else if(j===pick)b.classList.add('bad')});
+    feedback(ok,it);
+  };
+}
+function fixHintRow(){/* place the hint box below its button inside the same row */
+  const ht=document.getElementById('ht');if(ht&&ht.parentElement.classList.contains('row')){ht.parentElement.after(ht)}
+}
+function showTap(it){
+  const sel=new Set();
+  app.innerHTML='<div class="card">'+head()+'<p class="q">'+esc(it.c)+'</p>'+it.segs.map((s,j)=>'<button class="seg" data-j="'+j+'">'+esc(s)+'</button>').join('')+'<div class="row">'+hintHtml(it)+'</div><div class="row"><button class="btn main" id="ck" disabled>Vérifier</button></div><div id="fb"></div></div>';
+  fixHintRow();bindHint();
+  app.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{if(b.disabled)return;const j=+b.dataset.j;sel.has(j)?sel.delete(j):sel.add(j);b.classList.toggle('sel');document.getElementById('ck').disabled=!sel.size});
+  document.getElementById('ck').onclick=()=>{
+    const okSet=new Set(it.ok);const ok=sel.size===okSet.size&&[...sel].every(j=>okSet.has(j));
+    run.total++;if(ok)run.score++;run.log.push({q:it.c,r:it.ok.map(j=>it.segs[j]).join(' / '),e:it.e,ok});
+    app.querySelectorAll('.seg').forEach(b=>{const j=+b.dataset.j;b.disabled=true;b.classList.remove('sel');if(okSet.has(j)&&sel.has(j))b.classList.add('good');else if(okSet.has(j))b.classList.add('good','miss');else if(sel.has(j))b.classList.add('bad')});
+    feedback(ok,it);
+  };
+}
+function showOpen(it){
+  app.innerHTML='<div class="card">'+head()+'<p class="q">'+esc(it.q)+'</p><details><summary class="small">Relire le texte</summary><div class="text">'+run.S.texte+'</div></details><textarea id="ta" placeholder="Écris ta réponse ici"></textarea><div class="row"><button class="btn main" id="ck">Voir le corrigé</button></div><div id="fb"></div></div>';
+  document.getElementById('ck').onclick=()=>{
+    document.getElementById('ck').remove();
+    document.getElementById('fb').innerHTML='<div class="model"><b>Corrigé :</b> '+esc(it.c)+'</div><p class="q" style="margin-top:12px">Avais-tu trouvé ?</p><div class="row"><button class="btn ghost" data-s="1">Oui</button><button class="btn ghost" data-s="0.5">En partie</button><button class="btn ghost" data-s="0">Non</button></div>';
+    app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const v=+b.dataset.s;run.total++;run.score+=v;run.log.push({q:it.q,r:it.c,e:'',ok:v===1});next()});
+  };
+}
+function feedback(ok,it){
+  const last=run.i===run.S.items.length-1;
+  let h='<div class="fb '+(ok?'good':'bad')+'"><p><b>'+(ok?'Bravo !':'Pas tout à fait.')+'</b> '+esc(it.e)+'</p></div>';
+  if(it.m&&!run.metaDone){run.metaDone=true;
+    h+='<div class="card" style="margin-top:12px;background:var(--brand2)"><p class="q">Comment as-tu trouvé ? Dis-le à voix haute, puis touche ce qui ressemble le plus à ta méthode.</p><div class="row"><button class="btn ghost mm">J’ai utilisé l’astuce de la règle</button><button class="btn ghost mm">J’ai cherché un mot précis</button><button class="btn ghost mm">J’ai répondu un peu au hasard</button></div><p id="mm" hidden class="small">Une bonne méthode : <i>« '+esc(it.m)+' »</i></p></div>';}
+  h+='<div class="row"><button class="btn main" id="nx">'+(last?'Voir mon résultat':'Question suivante')+'</button></div>';
+  document.getElementById('fb').innerHTML=h;
+  app.querySelectorAll('.mm').forEach(b=>b.onclick=()=>{document.getElementById('mm').hidden=false;app.querySelectorAll('.mm').forEach(x=>x.disabled=true);b.classList.remove('ghost');b.classList.add('main')});
+  document.getElementById('nx').onclick=next;
+}
+function end(){
+  const S=run.S,s=run.score,t=run.total;
+  const code=S.id.toUpperCase()+' · '+nom+' · '+(Number.isInteger(s)?s:s.toFixed(1))+'/'+t+' · '+today();
+  done[S.id]={date:today(),s:Number.isInteger(s)?s:+s.toFixed(1),t};LS.set('done',done);
+  const msg=s/t>=.8?'Excellent travail !':s/t>=.5?'Bon travail, continue !':'Tu progresses. Refais la séance demain : ça marche vraiment.';
+  let h='<div class="card"><span class="tag">Résultat</span><div class="big">'+(Number.isInteger(s)?s:s.toFixed(1))+' / '+t+'</div><p>'+msg+'</p>';
+  if(groupe()==='A'&&S.expliqueA){h+='<div class="rule"><p class="q">Défi : '+esc(S.expliqueA.q)+'</p><textarea id="exA" placeholder="Ta réponse en une ou deux phrases"></textarea><div class="row"><button class="btn ghost" id="exB">Voir un modèle</button></div><div id="exM" class="model" hidden>'+esc(S.expliqueA.m)+'</div></div>'}
+  h+='<p class="q">Ton code à envoyer sur WhatsApp :</p><div class="code" id="code">'+esc(code)+'</div><div class="row"><button class="btn main" id="cp">Copier le code</button><button class="btn ghost" id="pdf">Corrigé en PDF</button><button class="btn ghost" id="hm">Retour aux séances</button></div><p id="msg" class="small"></p></div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  const exB=document.getElementById('exB');if(exB)exB.onclick=()=>{document.getElementById('exM').hidden=false;exB.remove()};
+  document.getElementById('cp').onclick=()=>{const m=document.getElementById('msg');try{navigator.clipboard.writeText(code).then(()=>m.textContent='Code copié. Colle-le dans WhatsApp.',()=>m.textContent='Recopie le code à la main.')}catch(e){m.textContent='Recopie le code à la main.'}};
+  document.getElementById('hm').onclick=home;
+  document.getElementById('pdf').onclick=()=>pdf(S,code);
+}
+const clean=s=>String(s).replace(/<[^>]+>/g,'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[–—]/g,'-').replace(/œ/g,'oe').replace(/Œ/g,'Oe').replace(/[💡✓]/g,'').replace(/ | /g,' ');
+function pdf(S,code){
+  const m=document.getElementById('msg');
+  try{const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});let y=18;const X=15,W=180;
+    const put=(t,o={})=>{doc.setFont('helvetica',o.b?'bold':(o.i?'italic':'normal'));doc.setFontSize(o.sz||10.5);for(const l of doc.splitTextToSize(clean(t),W-(o.ind||0))){if(y>282){doc.addPage();y=18}doc.text(l,X+(o.ind||0),y);y+=(o.sz||10.5)*.45}y+=o.g||1.5};
+    put('Mon entraînement de français - '+S.titre,{b:1,sz:14});put(code,{g:4});
+    put('À retenir',{b:1});S.regle.forEach(r=>put('- '+r,{ind:3,g:.8}));y+=3;
+    put('Corrigé',{b:1,g:2});
+    S.items.forEach((it,i)=>{const q=it.t==='qcm'?it.s+' — '+it.q:(it.c&&it.t==='tap'?it.c:it.q);put((i+1)+'. '+q,{b:1,g:.6});
+      const r=it.t==='qcm'?it.o[0]:it.t==='tap'?it.ok.map(j=>it.segs[j]).join(' / '):it.c;put('Réponse : '+r,{ind:3,g:.6});if(it.e)put(it.e,{ind:3,i:1,g:2.5});else y+=2});
+    if(groupe()==='A'&&S.expliqueA){put('Défi',{b:1});put(S.expliqueA.q,{ind:3});put('Modèle : '+S.expliqueA.m,{ind:3,i:1})}
+    const url=URL.createObjectURL(doc.output('blob'));const a=document.createElement('a');a.href=url;a.download='corrige-'+S.id+'.pdf';a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+    m.textContent='Le corrigé s’ouvre ou se télécharge.';
+  }catch(e){m.textContent='Le PDF n’a pas pu être créé. Vérifie ta connexion Internet.';console.error(e)}
+}
+home();
+}
+</script>
+</body>
+</html>
