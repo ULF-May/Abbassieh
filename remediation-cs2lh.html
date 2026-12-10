@@ -48,7 +48,7 @@ textarea{width:100%;min-height:110px;font-size:17px;padding:10px;border-radius:1
 .model{background:#f1f8e9;border-radius:12px;padding:12px;margin:10px 0}
 .row{display:flex;gap:8px}
 .row .btn{text-align:center;font-size:16px;padding:14px 6px}
-.code{font-family:monospace;font-size:18px;background:#f4f6f9;border-radius:10px;padding:12px;word-break:break-word;text-align:center}
+.code{white-space:pre-line;text-align:left!important;font-family:monospace;font-size:16px;background:#f4f6f9;border-radius:10px;padding:12px;word-break:break-word;text-align:center}
 .lines{font-size:16px}
 .lines p{margin:0;display:flex;gap:8px}
 .lines .n{color:#8792a8;min-width:22px;text-align:right;font-size:14px;padding-top:2px}
@@ -56,6 +56,9 @@ textarea{width:100%;min-height:110px;font-size:17px;padding:10px;border-radius:1
 #viewer{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20;padding:12px;overflow:auto}
 #viewer .card{max-width:560px;margin:20px auto}
 .tag{display:inline-block;background:#eef2fa;color:var(--bleu);border-radius:20px;padding:3px 10px;font-size:13px;font-weight:600;margin-bottom:6px}
+.bl{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;margin:6px 0;font-size:16px}
+.bl.ok{background:#e8f6ec}.bl.part{background:#fff6dd}.bl.ko{background:#fdecea}
+.card.conseil{border-left:6px solid #f0a500}
 .big{font-size:40px;text-align:center;margin:6px 0}
 .center{text-align:center}
 .small{font-size:14px;color:#5a6478}
@@ -113,86 +116,86 @@ const SEMAINES = [
   { id:"1-1", titre:"Séance 1 · Le genre grâce à la référence", texte:false,
     regle:"<b>La référence et la forme du texte disent le genre.</b><br>• Des noms de personnages + « acte, scène » (ou IV, 5) → <b>pièce de théâtre</b>.<br>• Des vers qui commencent par une majuscule → <b>poème</b>.<br>• Un récit avec des personnages inventés → <b>roman</b>, même s'il y a « je » ou des tirets.<br>• L'auteur raconte <b>sa propre vie</b> → <b>autobiographie</b>.",
     items:[
-     {type:"qcm", q:"D'après la référence, ce texte est extrait :", ctx:"NORA. – Nous voici là, l'un en face de l'autre.<br>HELMER. – Que veux-tu dire ?<span class='ref'>Henrik Ibsen, Maison de poupée, acte III, 1879.</span>",
+     {type:"qcm", c:"genre", q:"D'après la référence, ce texte est extrait :", ctx:"NORA. – Nous voici là, l'un en face de l'autre.<br>HELMER. – Que veux-tu dire ?<span class='ref'>Henrik Ibsen, Maison de poupée, acte III, 1879.</span>",
       options:["d'une pièce de théâtre.","d'un roman.","d'un poème.","d'une autobiographie."], cOut:2,
       hint:"Cherche le mot « acte » dans la référence, et regarde les noms en majuscules.", expl:"« acte III » et les noms des personnages en majuscules (NORA, HELMER) : c'est une pièce de théâtre."},
-     {type:"qcm", q:"D'après la référence et la forme, ce texte est extrait :", ctx:"La rue assourdissante autour de moi hurlait.<br>Longue, mince, en grand deuil, douleur majestueuse,<span class='ref'>Charles Baudelaire, « À une passante », Les Fleurs du Mal, 1861.</span>",
+     {type:"qcm", c:"genre", q:"D'après la référence et la forme, ce texte est extrait :", ctx:"La rue assourdissante autour de moi hurlait.<br>Longue, mince, en grand deuil, douleur majestueuse,<span class='ref'>Charles Baudelaire, « À une passante », Les Fleurs du Mal, 1861.</span>",
       options:["d'un poème.","d'un roman.","d'une pièce de théâtre.","d'une autobiographie."], cOut:3,
       hint:"Regarde le début de chaque ligne : il y a toujours une majuscule.", expl:"Chaque ligne est un vers qui commence par une majuscule, et le titre est entre guillemets dans un recueil : c'est un poème."},
-     {type:"qcm", q:"D'après la référence, ce texte est extrait :", ctx:"M. de Rênal parlait politique avec colère : deux ou trois industriels de Verrières devenaient décidément plus riches que lui…<span class='ref'>Stendhal, Le Rouge et le Noir, 1830.</span>",
+     {type:"qcm", c:"genre", q:"D'après la référence, ce texte est extrait :", ctx:"M. de Rênal parlait politique avec colère : deux ou trois industriels de Verrières devenaient décidément plus riches que lui…<span class='ref'>Stendhal, Le Rouge et le Noir, 1830.</span>",
       options:["d'un roman.","d'une pièce de théâtre.","d'un poème.","d'une autobiographie."], cOut:2,
       hint:"Le texte raconte une histoire avec des personnages (M. de Rênal). Il n'y a ni vers ni « acte ».", expl:"Un récit avec des personnages inventés, sans vers ni acte : c'est un roman."},
-     {type:"qcm", q:"D'après la référence, ce texte est extrait :", ctx:"J'avais marqué le temps de mon départ d'Amiens. Hélas ! que ne le marquais-je un jour plus tôt !<span class='ref'>L'Abbé Prévost, Histoire du chevalier Des Grieux et de Manon Lescaut.</span>",
+     {type:"qcm", c:"piege", q:"D'après la référence, ce texte est extrait :", ctx:"J'avais marqué le temps de mon départ d'Amiens. Hélas ! que ne le marquais-je un jour plus tôt !<span class='ref'>L'Abbé Prévost, Histoire du chevalier Des Grieux et de Manon Lescaut.</span>",
       options:["d'un roman.","d'une autobiographie.","d'une pièce de théâtre.","d'un poème."], cOut:3,
       hint:"Qui dit « je » ? Regarde le titre : c'est l'histoire du chevalier Des Grieux, pas celle de l'Abbé Prévost.", expl:"Le « je » est le chevalier Des Grieux, un personnage inventé (il est dans le titre), pas l'auteur. C'est donc un roman, même s'il est écrit à la 1re personne."},
-     {type:"qcm", q:"D'après la référence et la forme, ce texte est extrait :", ctx:"– Est-ce toi, Jérôme ? […]<br>– Pourquoi te cachais-tu ? me dit-elle.<span class='ref'>André Gide, La Porte étroite, 1909.</span>",
+     {type:"qcm", c:"piege", q:"D'après la référence et la forme, ce texte est extrait :", ctx:"– Est-ce toi, Jérôme ? […]<br>– Pourquoi te cachais-tu ? me dit-elle.<span class='ref'>André Gide, La Porte étroite, 1909.</span>",
       options:["d'un roman.","d'une pièce de théâtre.","d'un poème.","d'une autobiographie."], cOut:2,
       hint:"Il y a des tirets, mais regarde « me dit-elle » : quelqu'un raconte la scène.", expl:"Des tirets et « me dit-elle » : un narrateur raconte et rapporte un dialogue. Au théâtre, il n'y a ni « dit-elle » ni narrateur. C'est un roman."},
      {type:"reflect", q:"Pour l'item précédent, qu'est-ce qui t'a aidé(e) ? Choisis, puis dis-le à voix haute : « J'ai trouvé parce que… »", cues:["les tirets","« me dit-elle »","la référence","le titre"]},
-     {type:"qcm", q:"D'après la référence, ce texte est extrait :", ctx:"Je forme une entreprise qui n'eut jamais d'exemple et dont l'exécution n'aura point d'imitateur.<span class='ref'>Jean-Jacques Rousseau, Les Confessions, livre I.</span>",
+     {type:"qcm", c:"genre", q:"D'après la référence, ce texte est extrait :", ctx:"Je forme une entreprise qui n'eut jamais d'exemple et dont l'exécution n'aura point d'imitateur.<span class='ref'>Jean-Jacques Rousseau, Les Confessions, livre I.</span>",
       options:["d'une autobiographie.","d'un roman.","d'une pièce de théâtre.","d'un poème."], cOut:3,
       hint:"Dans des « Confessions », l'auteur parle de lui-même.", expl:"« Les Confessions » : Rousseau raconte sa propre vie. C'est une autobiographie."},
-     {type:"defi", q:"Défi : explique en une phrase pourquoi un texte à la 1re personne n'est pas toujours une autobiographie.", model:"Le « je » peut être un personnage inventé, comme le chevalier Des Grieux chez Prévost : c'est alors un roman. On parle d'autobiographie seulement quand l'auteur raconte sa propre vie."}
+     {type:"defi", c:"piege", q:"Défi : explique en une phrase pourquoi un texte à la 1re personne n'est pas toujours une autobiographie.", model:"Le « je » peut être un personnage inventé, comme le chevalier Des Grieux chez Prévost : c'est alors un roman. On parle d'autobiographie seulement quand l'auteur raconte sa propre vie."}
     ]},
   { id:"1-2", titre:"Séance 2 · Un terme ou une phrase ?", texte:true,
     regle:"<b>Un terme</b> = un mot ou un petit groupe de mots : <i>sa main</i>, <i>baisers passionnés</i>.<br><b>Une phrase</b> = une majuscule, un verbe conjugué, un point.<br>Quand on te demande de <b>relever des termes</b>, tu ne recopies pas la phrase entière.",
     items:[
-     {type:"qcm", q:"« L'obscurité cachait tous ses mouvements. » (l. 5) C'est :", options:["une phrase.","un terme."], hint:"Cherche le verbe et le point.", expl:"Il y a une majuscule, un verbe conjugué (cachait) et un point : c'est une phrase."},
-     {type:"qcm", q:"« ses lèvres » (l. 8) C'est :", options:["un terme.","une phrase."], hint:"Y a-t-il un verbe ?", expl:"Deux mots, sans verbe : c'est un terme."},
-     {type:"qcm", q:"« Mme de Rênal frémit. » (l. 9) C'est :", options:["une phrase.","un terme."], hint:"Même courte, cherche le verbe : « frémit ».", expl:"C'est court, mais il y a un verbe conjugué (frémit) et un point : c'est une phrase."},
+     {type:"qcm", c:"terme", q:"« L'obscurité cachait tous ses mouvements. » (l. 5) C'est :", options:["une phrase.","un terme."], hint:"Cherche le verbe et le point.", expl:"Il y a une majuscule, un verbe conjugué (cachait) et un point : c'est une phrase."},
+     {type:"qcm", c:"terme", q:"« ses lèvres » (l. 8) C'est :", options:["un terme.","une phrase."], hint:"Y a-t-il un verbe ?", expl:"Deux mots, sans verbe : c'est un terme."},
+     {type:"qcm", c:"terme", q:"« Mme de Rênal frémit. » (l. 9) C'est :", options:["une phrase.","un terme."], hint:"Même courte, cherche le verbe : « frémit ».", expl:"C'est court, mais il y a un verbe conjugué (frémit) et un point : c'est une phrase."},
      {type:"reflect", q:"Comment as-tu reconnu la phrase ? Choisis, puis dis-le à voix haute : « J'ai trouvé parce que j'ai vu… »", cues:["la majuscule","le verbe conjugué","le point","la longueur"]},
-     {type:"qcm", q:"« baisers passionnés » (l. 13) C'est :", options:["un terme.","une phrase."], hint:"Y a-t-il un verbe conjugué ?", expl:"Un nom et un adjectif, sans verbe : c'est un terme."},
-     {type:"tap", q:"Touche seulement les <b>termes</b> qui désignent une partie du corps (l. 7-8).",
+     {type:"qcm", c:"terme", q:"« baisers passionnés » (l. 13) C'est :", options:["un terme.","une phrase."], hint:"Y a-t-il un verbe conjugué ?", expl:"Un nom et un adjectif, sans verbe : c'est un terme."},
+     {type:"tap", c:"relever", q:"Touche seulement les <b>termes</b> qui désignent une partie du corps (l. 7-8).",
       segs:[{t:"il"},{t:"approcha"},{t:"sa joue",ok:1},{t:"de"},{t:"ce joli bras",ok:1},{t:", il osa y appliquer"},{t:"ses lèvres",ok:1}],
       hint:"Il y en a trois. Ne touche pas les groupes qui contiennent un verbe.",
       expl:"Les termes du corps sont : sa joue, ce joli bras, ses lèvres. « approcha » et « il osa y appliquer » ne sont pas des termes du corps."},
-     {type:"tap", q:"Touche seulement le <b>terme</b> qui parle d'amour (l. 12-13).",
+     {type:"tap", c:"relever", q:"Touche seulement le <b>terme</b> qui parle d'amour (l. 12-13).",
       segs:[{t:"Julien"},{t:"couvrait"},{t:"la main"},{t:"qu'on lui avait laissée"},{t:"de"},{t:"baisers passionnés",ok:1}],
       hint:"Cherche deux mots qui disent ce que Julien donne à la main.", expl:"« baisers passionnés » est le terme de l'amour. On relève le terme seul, pas toute la phrase."},
-     {type:"defi", q:"Défi : à l'examen, pour relever le champ lexical du couple, un élève a écrit « Nora et Torvald Helmer sont mariés depuis huit ans ». Pourquoi sa réponse ne convient-elle pas ?", model:"Il a recopié une phrase entière, avec un verbe conjugué. Il fallait relever seulement le terme « mariés »."}
+     {type:"defi", c:"terme", q:"Défi : à l'examen, pour relever le champ lexical du couple, un élève a écrit « Nora et Torvald Helmer sont mariés depuis huit ans ». Pourquoi sa réponse ne convient-elle pas ?", model:"Il a recopié une phrase entière, avec un verbe conjugué. Il fallait relever seulement le terme « mariés »."}
     ]},
   { id:"1-3", titre:"Séance 3 · Relever et nommer un champ lexical", texte:true,
     regle:"<b>Un champ lexical</b> = des mots qui parlent de la même idée.<br>1. On <b>relève</b> les mots du texte.<br>2. On <b>nomme</b> l'idée qui les rassemble, avec un mot qui n'est pas forcément dans le texte : <i>main, bras, joue → le corps</i>.",
     items:[
-     {type:"tap", q:"Touche tous les termes qui désignent une <b>partie du corps</b> (l. 5-8).",
+     {type:"tap", c:"relever", q:"Touche tous les termes qui désignent une <b>partie du corps</b> (l. 5-8).",
       segs:[{t:"Il osa placer"},{t:"sa main",ok:1},{t:"très près du"},{t:"joli bras",ok:1},{t:", que"},{t:"la robe"},{t:"laissait à découvert. Il fut troublé,"},{t:"sa pensée"},{t:"ne fut plus à lui, il approcha"},{t:"sa joue",ok:1},{t:"de"},{t:"ce joli bras",ok:1},{t:", il osa y appliquer"},{t:"ses lèvres",ok:1}],
       hint:"Attention : la robe est un vêtement, la pensée n'est pas une partie du corps.", expl:"Les termes du corps : sa main, joli bras, sa joue, ce joli bras, ses lèvres. « la robe » est un vêtement, « sa pensée » n'est pas une partie du corps."},
-     {type:"qcm", q:"main, bras, joue, lèvres : quel nom donner à ce champ lexical ?", options:["le corps","la beauté","la nuit","le vêtement"], cOut:2,
+     {type:"qcm", c:"nommer", q:"main, bras, joue, lèvres : quel nom donner à ce champ lexical ?", options:["le corps","la beauté","la nuit","le vêtement"], cOut:2,
       hint:"Ces mots désignent tous des parties de…", expl:"Ce sont des parties du corps : c'est le champ lexical du corps."},
      {type:"reflect", q:"Comment as-tu trouvé le nom du champ lexical ? Dis-le à voix haute : « J'ai trouvé parce que… »", cues:["tous les mots sont des parties de quelque chose","j'ai cherché un mot plus général","j'ai éliminé les autres réponses"]},
-     {type:"qcm", q:"baisers passionnés, rêverie douce, pouvoir de la beauté : quel nom donner à ce champ lexical ?", options:["l'amour","la politique","la colère","la nature"], cOut:1,
+     {type:"qcm", c:"nommer", q:"baisers passionnés, rêverie douce, pouvoir de la beauté : quel nom donner à ce champ lexical ?", options:["l'amour","la politique","la colère","la nature"], cOut:1,
       hint:"Que ressent Julien quand il pense à ces mots ?", expl:"Ces termes expriment ce que ressent Julien : c'est le champ lexical de l'amour."},
-     {type:"qcm", q:"politique, élections, Jacobins (l. 1-12) : quel nom donner à ce champ lexical ?", options:["la politique","l'argent","la colère","la ville"], cOut:3,
+     {type:"qcm", c:"nommer", q:"politique, élections, Jacobins (l. 1-12) : quel nom donner à ce champ lexical ?", options:["la politique","l'argent","la colère","la ville"], cOut:3,
       hint:"« riches » pourrait faire penser à l'argent, mais regarde les trois mots donnés.", expl:"politique, élections, Jacobins : c'est le champ lexical de la politique. « l'argent » est un piège : il vient du mot « riches », qui n'est pas dans la liste."},
-     {type:"open", q:"Relève deux termes du champ lexical de l'amour dans les lignes 13 à 18.", hint:"Cherche ce que Julien donne, ce qu'il ressent et comment il tient la main.",
+     {type:"open", c:"relever", q:"Relève deux termes du champ lexical de l'amour dans les lignes 13 à 18.", hint:"Cherche ce que Julien donne, ce qu'il ressent et comment il tient la main.",
       model:"Deux termes parmi : baisers passionnés (l. 13), le pouvoir de la beauté (l. 16), une rêverie vague et douce (l. 16-17), pressant doucement (l. 17). Ce sont des termes, pas des phrases entières."},
-     {type:"defi", q:"Défi : M. de Rênal parle de politique pendant que Julien pense à l'amour. Que montre cette opposition des deux champs lexicaux ?", model:"Le mari est occupé par ses élections et par l'argent des autres : il ne voit pas ce qui se passe à quatre pas de lui. Pendant ce temps, Julien et Mme de Rênal vivent l'amour."}
+     {type:"defi", c:"interpreter", q:"Défi : M. de Rênal parle de politique pendant que Julien pense à l'amour. Que montre cette opposition des deux champs lexicaux ?", model:"Le mari est occupé par ses élections et par l'argent des autres : il ne voit pas ce qui se passe à quatre pas de lui. Pendant ce temps, Julien et Mme de Rênal vivent l'amour."}
     ]},
   { id:"1-4", titre:"Séance 4 · Le nom récurrent", texte:true,
     regle:"<b>Un nom récurrent</b> revient plusieurs fois dans le texte. Il montre ce qui compte ou comment l'histoire avance.<br>On relève <b>le nom</b>, puis on dit <b>ce qu'il montre</b>.",
     items:[
-     {type:"qcm", q:"Quel nom commun revient quatre fois dans le texte ?", options:["main","bras","robe","chaise"], cOut:3,
+     {type:"qcm", c:"recurrent", q:"Quel nom commun revient quatre fois dans le texte ?", options:["main","bras","robe","chaise"], cOut:3,
       hint:"Regarde les lignes 6, 10, 12 et 17.", expl:"« main » revient quatre fois (l. 6, 10, 12, 17). « bras » ne revient que deux fois : c'est le piège."},
-     {type:"tap", q:"Touche chaque fois que le nom <b>main</b> apparaît dans ces passages.",
+     {type:"tap", c:"recurrent", q:"Touche chaque fois que le nom <b>main</b> apparaît dans ces passages.",
       segs:[{t:"Il osa placer"},{t:"sa main",ok:1},{t:"très près du"},{t:"joli bras",nb:1},{t:"(l. 5-6) …"},{t:"elle se hâta de donner"},{t:"sa main",ok:1},{t:"à Julien (l. 9-10) …"},{t:"Julien couvrait"},{t:"la main",ok:1},{t:"de baisers (l. 12-13) …"},{t:"pressant doucement"},{t:"cette main",ok:1},{t:"(l. 17)"}],
       hint:"Il y en a quatre. Ne touche pas « joli bras ».", expl:"sa main (l. 6), sa main (l. 10), la main (l. 12), cette main (l. 17)."},
-     {type:"qcm", q:"Suis la main dans le texte : Julien la place près du bras, puis la couvre de baisers, puis la presse doucement. Ce nom récurrent montre que :", options:["Julien ose de plus en plus.","Julien a peur du mari.","Julien veut quitter la maison.","Julien s'intéresse à la politique."], cOut:3,
+     {type:"qcm", c:"interpreter", q:"Suis la main dans le texte : Julien la place près du bras, puis la couvre de baisers, puis la presse doucement. Ce nom récurrent montre que :", options:["Julien ose de plus en plus.","Julien a peur du mari.","Julien veut quitter la maison.","Julien s'intéresse à la politique."], cOut:3,
       hint:"Compare la première et la dernière fois où la main apparaît.", expl:"À chaque fois, Julien va plus loin : il ose de plus en plus. C'est son audace, comme le dit le titre du manuel, « L'audace de Julien »."},
      {type:"reflect", q:"Comment as-tu trouvé ? Dis-le à voix haute : « J'ai trouvé parce que… »", cues:["j'ai comparé le début et la fin","j'ai suivi le mot dans le texte","j'ai éliminé les mauvaises réponses"]},
-     {type:"qcm", q:"Le verbe « oser » revient deux fois (l. 5 et l. 8 : « il osa »). Il montre que Julien :", options:["prend un risque.","reste très calme.","obéit au mari.","parle de politique."], cOut:3,
+     {type:"qcm", c:"interpreter", q:"Le verbe « oser » revient deux fois (l. 5 et l. 8 : « il osa »). Il montre que Julien :", options:["prend un risque.","reste très calme.","obéit au mari.","parle de politique."], cOut:3,
       hint:"Oser, c'est faire quelque chose de difficile ou de dangereux.", expl:"« Oser », c'est prendre un risque : le mari est à quatre pas."},
-     {type:"open", q:"Relève le nom récurrent qui désigne une partie du corps de Mme de Rênal et dis ce qu'il montre.", hint:"Commence ta réponse par : « Le nom récurrent est … ; il montre que … »",
+     {type:"open", c:"interpreter", q:"Relève le nom récurrent qui désigne une partie du corps de Mme de Rênal et dis ce qu'il montre.", hint:"Commence ta réponse par : « Le nom récurrent est … ; il montre que … »",
       model:"Le nom récurrent est « main ». Il montre que Julien ose de plus en plus : il place sa main près du bras, couvre la main de baisers, puis presse doucement cette main."},
-     {type:"defi", q:"Défi : à l'examen, « poupée » était le nom récurrent qui désignait Nora. Quel point commun vois-tu avec « main » dans ce texte ?", model:"Dans les deux textes, le nom qui revient montre l'idée principale : « poupée » montre que Nora était traitée comme un jouet, « main » montre l'audace de Julien qui avance pas à pas."}
+     {type:"defi", c:"interpreter", q:"Défi : à l'examen, « poupée » était le nom récurrent qui désignait Nora. Quel point commun vois-tu avec « main » dans ce texte ?", model:"Dans les deux textes, le nom qui revient montre l'idée principale : « poupée » montre que Nora était traitée comme un jouet, « main » montre l'audace de Julien qui avance pas à pas."}
     ]},
   { id:"1-5", titre:"Bonus · Révision et langue", texte:false, bonus:true,
     regle:"<b>Avec « je », le verbe se termine par -s ou -x, jamais par -t.</b><br>je veux · je peux · je fais · je lis · je dis<br>(Mais : il veut, il fait, il lit.)",
     items:[
-     {type:"qcm", q:"Révision : « Jean Racine, Andromaque, acte IV, scène 5 ». Ce texte est extrait :", options:["d'une pièce de théâtre.","d'un roman.","d'un poème.","d'une autobiographie."], cOut:2, hint:"acte, scène…", expl:"« acte IV, scène 5 » : c'est une pièce de théâtre."},
-     {type:"qcm", q:"Révision : « sa joue » est :", options:["un terme.","une phrase."], hint:"Y a-t-il un verbe ?", expl:"Deux mots sans verbe : un terme."},
-     {type:"qcm", q:"Je ____ réussir mon examen.", options:["veux","veut"], hint:"Avec « je » : -x.", expl:"je veux (avec -x). « il veut » s'écrit avec -t."},
-     {type:"qcm", q:"Je ____ semblant de comprendre.", options:["fais","fait"], hint:"Avec « je » : -s.", expl:"je fais (avec -s). À l'examen, on a vu « je faisait » : c'est une erreur."},
-     {type:"qcm", q:"Je ____ le texte deux fois avant de répondre.", options:["lis","lit"], hint:"Avec « je » : -s.", expl:"je lis (avec -s). « il lit » s'écrit avec -t."}
+     {type:"qcm", c:"genre", q:"Révision : « Jean Racine, Andromaque, acte IV, scène 5 ». Ce texte est extrait :", options:["d'une pièce de théâtre.","d'un roman.","d'un poème.","d'une autobiographie."], cOut:2, hint:"acte, scène…", expl:"« acte IV, scène 5 » : c'est une pièce de théâtre."},
+     {type:"qcm", c:"terme", q:"Révision : « sa joue » est :", options:["un terme.","une phrase."], hint:"Y a-t-il un verbe ?", expl:"Deux mots sans verbe : un terme."},
+     {type:"qcm", c:"je", q:"Je ____ réussir mon examen.", options:["veux","veut"], hint:"Avec « je » : -x.", expl:"je veux (avec -x). « il veut » s'écrit avec -t."},
+     {type:"qcm", c:"je", q:"Je ____ semblant de comprendre.", options:["fais","fait"], hint:"Avec « je » : -s.", expl:"je fais (avec -s). À l'examen, on a vu « je faisait » : c'est une erreur."},
+     {type:"qcm", c:"je", q:"Je ____ le texte deux fois avant de répondre.", options:["lis","lit"], hint:"Avec « je » : -s.", expl:"je lis (avec -s). « il lit » s'écrit avec -t."}
     ]}
  ]},
  { n:2, titre:"Relever exactement : groupe verbal et modalisateur", dates:"21 – 25 décembre", seances:[] },
@@ -201,6 +204,27 @@ const SEMAINES = [
  { n:5, titre:"Interpréter à partir du texte", dates:"11 – 15 janvier", seances:[] },
  { n:6, titre:"Production écrite : partir du sujet", dates:"18 – 22 janvier", seances:[] }
 ];
+
+
+/* ============ COMPÉTENCES : libellé, point fort, conseil ============ */
+const COMP = {
+  genre:{label:"Trouver le genre par la référence", fort:"trouver le genre grâce à la référence.",
+    conseil:"Avant de répondre, lis la référence en entier : « acte, scène » → théâtre ; des vers avec majuscules → poème ; un récit avec des personnages → roman."},
+  piege:{label:"Ne pas se fier au « je » ni aux tirets", fort:"éviter les pièges du « je » et des tirets.",
+    conseil:"Le « je » ne suffit pas : demande-toi si c'est l'auteur qui raconte sa propre vie. Des tirets avec « dit-elle » → c'est un roman, pas du théâtre."},
+  terme:{label:"Distinguer un terme d'une phrase", fort:"distinguer un terme d'une phrase.",
+    conseil:"Avant de recopier, cherche un verbe conjugué : s'il y en a un, c'est une phrase. Ne recopie que le terme demandé."},
+  relever:{label:"Relever les bons termes", fort:"relever exactement les termes demandés.",
+    conseil:"Relis la consigne et compte les termes demandés. Vérifie chaque mot : est-ce qu'il parle vraiment de l'idée demandée ?"},
+  nommer:{label:"Nommer un champ lexical", fort:"nommer un champ lexical.",
+    conseil:"Pour nommer un champ lexical, demande-toi : « Tous ces mots parlent de… ? », puis choisis un mot général."},
+  recurrent:{label:"Repérer un nom récurrent", fort:"repérer un nom qui revient dans le texte.",
+    conseil:"Suis le mot avec ton doigt, ligne par ligne, et compte chaque fois qu'il revient. Attention aux mots qui se ressemblent (main / bras)."},
+  interpreter:{label:"Dire ce que montre un mot", fort:"expliquer ce que montre un mot du texte.",
+    conseil:"Compare la première et la dernière fois où le mot apparaît : ce qui change te donne la réponse."},
+  je:{label:"Conjuguer avec « je »", fort:"conjuguer le verbe avec « je ».",
+    conseil:"Avec « je », le verbe finit par -s ou -x : je veux, je fais, je lis. Jamais -t."}
+};
 
 /* ============ ÉTAT ============ */
 let S = load();
@@ -302,7 +326,7 @@ function checkQcm(){
   const it=cur.items[cur.i]; const ok=it._opts[it._sel].k===0;
   it._opts.forEach((x,k)=>{ const b=$("o"+k); b.disabled=true; if(x.k===0) b.classList.add("ok"); else if(k===it._sel) b.classList.add("ko"); });
   if(ok) cur.score+=1;
-  cur.log.push({q:strip(it.q)+(it.ctx?" ["+strip(it.ctx)+"]":""), rep:it._opts[it._sel].o, bonne:it.options[0], ok, expl:it.expl});
+  cur.log.push({q:strip(it.q)+(it.ctx?" ["+strip(it.ctx)+"]":""), rep:it._opts[it._sel].o, bonne:it.options[0], ok, pts:ok?1:0, c:it.c, expl:it.expl});
   feedback(ok,it.expl);
 }
 function tapSeg(j){ const it=cur.items[cur.i]; if(it._done) return; if(it._sel.has(j)) it._sel.delete(j); else it._sel.add(j); $("s"+j).classList.toggle("sel"); }
@@ -314,7 +338,7 @@ function checkTap(){
     else if(it._sel.has(j)){ bad++; el.classList.add("ko"); } });
   const ok=(good===need&&bad===0); let pts=ok?1:(good>=need/2&&bad===0?0.5:0);
   cur.score+=pts;
-  cur.log.push({q:strip(it.q), rep:[...it._sel].map(j=>it.segs[j].t).join(" / ")||"(rien)", bonne:it.segs.filter(s=>s.ok).map(s=>s.t).join(" / "), ok, expl:it.expl});
+  cur.log.push({q:strip(it.q), rep:[...it._sel].map(j=>it.segs[j].t).join(" / ")||"(rien)", bonne:it.segs.filter(s=>s.ok).map(s=>s.t).join(" / "), ok, pts, c:it.c, expl:it.expl});
   feedback(ok,it.expl+(pts===0.5?" (Tu en as trouvé une partie : bien !)":""), pts===0.5);
 }
 function feedback(ok,expl,half){
@@ -331,30 +355,51 @@ function showModel(){
 }
 function selfEval(p){
   const it=cur.items[cur.i]; cur.score+=p;
-  cur.log.push({q:strip(it.q), rep:it._rep||"(pas de réponse)", bonne:it.model, ok:p===1, expl:"Auto-évaluation : "+(p===1?"oui":p===0.5?"en partie":"non")});
+  cur.log.push({q:strip(it.q), rep:it._rep||"(pas de réponse)", bonne:it.model, ok:p===1, pts:p, c:it.c, expl:"Auto-évaluation : "+(p===1?"oui":p===0.5?"en partie":"non")});
   $("fb").innerHTML+=`<div class="fb ok"><b>${p===1?pick(BRAVO):"Merci d'avoir été honnête : relis le modèle, c'est comme ça qu'on progresse."}</b></div><button class="btn main" onclick="next()">Continuer ➜</button>`;
   document.querySelectorAll(".row .btn").forEach(b=>b.disabled=true);
 }
 function logReflect(){ next(); }
+function bilan(){
+  const m={}, order=[];
+  cur.log.forEach(r=>{ if(!r.c) return; if(!m[r.c]){m[r.c]={pts:0,n:0};order.push(r.c);} m[r.c].pts+=r.pts; m[r.c].n++; });
+  return order.map(c=>{ const r=m[c].pts/m[c].n; return {c, r, st: r===1?"ok":(r>=0.5?"part":"ko")}; });
+}
 function screenFin(){
   const sc=String(Math.round(cur.score*100)/100).replace('.',','), tot=cur.total, d=today();
   S.done[cur.s.id]={score:sc,total:tot,date:d}; save();
-  const code=`${cur.s.titre.split("·")[0].trim()} (sem. ${cur.w.n}) · ${S.nom} · ${sc}/${tot} · ${d}`;
-  cur.code=code;
-  header("Séance terminée !", {label:"Menu", fn:screenMenu});
+  const B=bilan();
+  const ICON={ok:"✅",part:"🟡",ko:"❌"};
+  const head=`${cur.s.titre.split("·")[0].trim()} (sem. ${cur.w.n}) · ${S.nom} · ${sc}/${tot} · ${d}`;
+  const lignes=B.map(x=> x.st==="ok" ? `✅ ${COMP[x.c].label}` : x.st==="part" ? `🟡 En partie : ${COMP[x.c].label}` : `❌ À revoir : ${COMP[x.c].label}`);
+  cur.code=[head].concat(lignes).join("\n");
   const ratio=cur.score/tot;
-  const msg=ratio>=0.8?"Magnifique travail !":ratio>=0.5?"Bon travail, tu progresses !":"Bravo d'être allé(e) jusqu'au bout. Relis le corrigé, et la prochaine séance ira mieux !";
-  $("app").innerHTML=`<div class="card center"><div class="big">⭐</div><h2>${msg}</h2><p style="font-size:24px"><b>${sc} / ${tot}</b></p></div>
-  <div class="card"><h3>1. Envoie ce code à ta professeure sur WhatsApp</h3><div class="code" id="code">${esc(code)}</div><button class="btn main" onclick="copier()">📋 Copier le code</button><div id="cp" class="small center"></div></div>
-  <div class="card"><h3>2. Garde ton corrigé</h3><button class="btn light" style="text-align:center" onclick="pdf()">📄 Télécharger le corrigé (PDF)</button><div id="pdfz" class="small center"></div></div>
+  const etoiles=ratio>=0.8?"⭐⭐⭐":ratio>=0.5?"⭐⭐":"⭐";
+  const msg=ratio>=0.8?"Magnifique travail":ratio>=0.5?"Bon travail, tu progresses":"Bravo d'être allé(e) jusqu'au bout";
+  const prenom=S.nom.split(" ")[0];
+  // point fort : meilleure compétence (première en cas d'égalité) ; conseil : la plus faible non réussie
+  const best=B.filter(x=>x.r>0).sort((x,y)=>y.r-x.r)[0];
+  const weak=B.filter(x=>x.st!=="ok").sort((x,y)=>x.r-y.r)[0];
+  const fort=best?(best.st==="ok"?`Tu sais ${COMP[best.c].fort}`:`Tu commences à ${COMP[best.c].fort}`):"Tu es allé(e) jusqu'au bout de la séance : c'est déjà une force.";
+  const conseil=weak?COMP[weak.c].conseil:"Tout est réussi ! Défi : refais cette séance demain sans regarder l'indice ni le texte, et explique chaque réponse à voix haute.";
+  cur.fort=fort; cur.conseil=conseil;
+  header("Bilan de la séance", {label:"Menu", fn:screenMenu});
+  $("app").innerHTML=`<div class="card center"><div class="big">${etoiles}</div><h2>${msg}, ${esc(prenom)} !</h2>
+    <p class="small">${esc(cur.s.titre)}</p><p style="font-size:24px;margin:6px 0"><b>${sc} / ${tot}</b></p></div>
+  <div class="card"><h3>📝 Ce que j'ai fait</h3>${B.map(x=>`<div class="bl ${x.st}"><span>${ICON[x.st]}</span><span>${esc(COMP[x.c].label)}${x.st==="part"?" <i>(en partie)</i>":x.st==="ko"?" <i>(à revoir)</i>":""}</span></div>`).join("")}</div>
+  <div class="card"><h3>💪 Mon point fort</h3><p>${esc(fort)}</p></div>
+  <div class="card conseil"><h3>🎯 Mon conseil pour la prochaine fois</h3><p>${esc(conseil)}</p></div>
+  <div class="card"><h3>📤 Envoie ton bilan à ta professeure</h3><div class="code" id="code">${esc(cur.code)}</div>
+    <button class="btn main" onclick="copier()">📋 Copier pour WhatsApp</button><div id="cp" class="small center">Puis colle-le dans la conversation WhatsApp de la classe.</div></div>
+  <div class="card"><h3>📄 Garde ton corrigé</h3><button class="btn light" style="text-align:center" onclick="pdf()">Télécharger mon corrigé (PDF)</button><div id="pdfz" class="small center"></div></div>
   <button class="btn main" onclick="screenMenu()">Retour au menu</button>`;
   window.scrollTo(0,0);
 }
 function copier(){
   const t=cur.code;
-  const ok=()=>{$("cp").textContent="Code copié ! Colle-le dans WhatsApp.";};
+  const ok=()=>{$("cp").textContent="Bilan copié ! Colle-le dans WhatsApp.";};
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok,fallback); } else fallback();
-  function fallback(){ try{ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); ok(); }catch(e){ $("cp").textContent="Appuie longuement sur le code pour le copier."; } }
+  function fallback(){ try{ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); ok(); }catch(e){ $("cp").textContent="Appuie longuement sur le bilan pour le copier."; } }
 }
 function pdf(){
   try{
@@ -364,7 +409,9 @@ function pdf(){
       const ls=doc.splitTextToSize(txt,W); ls.forEach(l=>{ if(y>280){doc.addPage();y=15;} doc.text(l,15,y); y+=size*0.45; }); };
     line("Remédiation – Français CS2LH – Lycée public d'Abbassieh",13,true);
     line(cur.s.titre+" (semaine "+cur.w.n+")",12,true);
-    line("Élève : "+S.nom+"   ·   Score : "+cur.code.split("·")[2].trim()+"   ·   "+today(),11,false); y+=3;
+    line("Élève : "+S.nom+"   ·   Score : "+cur.code.split("\n")[0].split("·")[2].trim()+"   ·   "+today(),11,false); y+=3;
+    line("Mon bilan",12,true); bilan().forEach(x=>line((x.st==="ok"?"Réussi : ":x.st==="part"?"En partie : ":"À revoir : ")+COMP[x.c].label,11,false));
+    line("Mon point fort : "+cur.fort,11,false); line("Mon conseil : "+cur.conseil,11,false); y+=3;
     line("La règle",12,true); line(strip(cur.s.regle.replace(/<br>/g,"\n")),11,false); y+=3;
     cur.log.forEach((r,k)=>{ line((k+1)+". "+r.q,11,true); line("Ta réponse : "+r.rep+(r.ok?"  (juste)":""),11,false); line("Bonne réponse : "+r.bonne,11,false); line(r.expl,10,false); y+=3; });
     const blob=doc.output("blob"); const url=URL.createObjectURL(blob);
