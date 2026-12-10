@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Remédiation français – CS2LH</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bleu:#1f3864;--bleu2:#2f5597;--vert:#2e7d32;--vertc:#e8f5e9;--rouge:#c62828;--rougec:#fdecea;--jaune:#fff8e1;--gris:#f4f6f9;--txt:#1b1b1b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--gris);color:var(--txt);font-size:18px;line-height:1.45}
+header{background:var(--bleu);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:15px}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+h2{font-size:21px;margin:0 0 8px;color:var(--bleu)}
+h3{font-size:18px;margin:0 0 6px;color:var(--bleu2)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:600;margin:8px 0;cursor:pointer;text-align:left}
+.btn.main{background:var(--bleu2);color:#fff;text-align:center}
+.btn.light{background:#eef2fa;color:var(--bleu)}
+.btn:disabled{opacity:.45}
+.opt{background:#fff;border:2px solid #d5dbe6;color:var(--txt);font-weight:500}
+.opt.sel{border-color:var(--bleu2);background:#eaf0fb}
+.opt.ok{border-color:var(--vert);background:var(--vertc)}
+.opt.ko{border-color:var(--rouge);background:var(--rougec)}
+.seance{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #dfe5ef;border-radius:14px;padding:14px;margin:8px 0;cursor:pointer}
+.seance .t{flex:1}
+.seance small{display:block;color:#5a6478;font-size:14px}
+.star{font-size:22px}
+.lock{opacity:.5;cursor:default}
+.progress{height:10px;background:#dfe5ef;border-radius:10px;overflow:hidden;margin:4px 0 14px}
+.progress div{height:100%;background:var(--vert);transition:width .3s}
+.ctx{background:#f7f9fc;border-left:4px solid var(--bleu2);padding:10px 12px;border-radius:8px;margin:10px 0;font-size:17px}
+.ctx .ref{display:block;margin-top:6px;font-style:italic;color:#4a5568;font-size:15px}
+.hint{background:var(--jaune);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:16px}
+.fb{border-radius:12px;padding:12px;margin:12px 0;font-size:17px}
+.fb.ok{background:var(--vertc);color:#1b5e20}
+.fb.ko{background:#fff3e0;color:#8a4b00}
+.rule{background:#eaf0fb;border-radius:12px;padding:14px;font-size:17px}
+.seg{display:inline-block;border:2px solid #c8d1e0;border-radius:10px;padding:6px 9px;margin:4px 3px;background:#fff;cursor:pointer;font-size:17px}
+.seg.sel{background:#d6e4ff;border-color:var(--bleu2)}
+.seg.ok{background:var(--vertc);border-color:var(--vert)}
+.seg.ko{background:var(--rougec);border-color:var(--rouge)}
+.seg.miss{border-style:dashed;border-color:var(--vert)}
+.plain{font-size:17px}
+textarea{width:100%;min-height:110px;font-size:17px;padding:10px;border-radius:12px;border:2px solid #c8d1e0;font-family:inherit}
+.model{background:#f1f8e9;border-radius:12px;padding:12px;margin:10px 0}
+.row{display:flex;gap:8px}
+.row .btn{text-align:center;font-size:16px;padding:14px 6px}
+.code{font-family:monospace;font-size:18px;background:#f4f6f9;border-radius:10px;padding:12px;word-break:break-word;text-align:center}
+.lines{font-size:16px}
+.lines p{margin:0;display:flex;gap:8px}
+.lines .n{color:#8792a8;min-width:22px;text-align:right;font-size:14px;padding-top:2px}
+.notes{font-size:14px;color:#4a5568;margin-top:10px}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20;padding:12px;overflow:auto}
+#viewer .card{max-width:560px;margin:20px auto}
+.tag{display:inline-block;background:#eef2fa;color:var(--bleu);border-radius:20px;padding:3px 10px;font-size:13px;font-weight:600;margin-bottom:6px}
+.big{font-size:40px;text-align:center;margin:6px 0}
+.center{text-align:center}
+.small{font-size:14px;color:#5a6478}
+</style>
+</head>
+<body>
+<header><h1 id="htitle">Remédiation – Français CS2LH</h1><button id="hbtn" style="display:none"></button></header>
+<main id="app"></main>
+<div id="viewer"><div class="card"><div id="viewerBody"></div><button class="btn main" onclick="closeText()">Fermer le texte</button></div></div>
+
+<script>
+/* ============ CONFIGURATION ============ */
+const STORE_KEY = "abbassieh_cs2lh_remediation_v1";
+const ELEVES = [
+  {nom:"Ali Abbas", g:"A"}, {nom:"Ali Al Hassan", g:"A"}, {nom:"Ali Mahmoud", g:"B"},
+  {nom:"Ali Nasrallah", g:"B"}, {nom:"Amir", g:"B"}, {nom:"Kawthar", g:"C"},
+  {nom:"Zahraa Abed-Naby", g:"A"}, {nom:"Zahraa Chkeir", g:"C"}, {nom:"Zeinab", g:"C"}
+];
+const BRAVO = ["Bravo !","Excellent !","C'est juste, continue !","Très bien vu !","Parfait !","Super, tu progresses !"];
+const COURAGE = ["Presque ! Regarde la correction, tu vas comprendre.","Ce n'est pas grave : on apprend en se trompant.","Pas tout à fait. Lis l'explication, puis continue !","Courage, la prochaine sera la bonne !"];
+
+/* ============ TEXTE DE LA SEMAINE 1 ============ */
+const TEXTE_S1 = {
+  chapeau:"M. de Rênal, maire de la petite ville de Verrières, engage comme précepteur pour ses enfants Julien Sorel, le fils d'un scieur de bois. Dès leur première entrevue, ce jeune homme et Mme de Rênal éprouvent l'un pour l'autre des sentiments d'amour, d'abord inconscients puis déclarés. […]",
+  lignes:[
+"M. de Rênal parlait politique avec colère : deux ou trois",
+"industriels de Verrières devenaient décidément plus riches que lui,",
+"et voulaient le contrarier dans les élections. Mme Derville l'écoutait.",
+"Julien, irrité de ses discours, approcha sa chaise de celle de",
+"Mme de Rênal. L'obscurité cachait tous ses mouvements. Il osa placer",
+"sa main très près du joli bras, que la robe laissait à découvert.",
+"Il fut troublé, sa pensée ne fut plus à lui, il approcha sa joue",
+"de ce joli bras, il osa y appliquer ses lèvres.",
+"Mme de Rênal frémit¹. Son mari était à quatre pas, elle se hâta",
+"de donner sa main à Julien, et en même temps le repousser un peu.",
+"Comme M. de Rênal continuait ses injures² contre les gens de rien",
+"et les Jacobins³ qui s'enrichissent, Julien couvrait la main qu'on",
+"lui avait laissée de baisers passionnés […].",
+"[…] Julien ne pensait plus à sa noire ambition, ni à ses projets",
+"si difficiles à exécuter. Pour la première fois de sa vie, il était",
+"entraîné par le pouvoir de la beauté. Perdu dans une rêverie⁴ vague",
+"et douce, si étrangère à son caractère, pressant doucement cette main",
+"qui lui plaisait comme parfaitement jolie, il écoutait à demi le",
+"mouvement des feuilles du tilleul agitées par ce léger vent de nuit […]."],
+  ref:"Stendhal, Le Rouge et le Noir, 1830.",
+  notes:"1. frémit : trembla  2. injures : insultes  3. Jacobins : membres d'un groupe politique né sous la Révolution  4. rêverie : état où l'on se laisse aller à ses pensées"
+};
+
+/* ============ CONTENU ============
+ types : qcm | tap | open | reflect | defi (groupe A seulement)
+ qcm : options[0] = bonne réponse (mélangées à l'affichage) ; cOut = indice d'une option retirée pour le groupe C
+*/
+const SEMAINES = [
+ { n:1, titre:"Lire la référence et relever un terme", dates:"14 – 18 décembre", texte:TEXTE_S1, seances:[
+  { id:"1-1", titre:"Séance 1 · Le genre grâce à la référence", texte:false,
+    regle:"<b>La référence et la forme du texte disent le genre.</b><br>• Des noms de personnages + « acte, scène » (ou IV, 5) → <b>pièce de théâtre</b>.<br>• Des vers qui commencent par une majuscule → <b>poème</b>.<br>• Un récit avec des personnages inventés → <b>roman</b>, même s'il y a « je » ou des tirets.<br>• L'auteur raconte <b>sa propre vie</b> → <b>autobiographie</b>.",
+    items:[
+     {type:"qcm", q:"D'après la référence, ce texte est extrait :", ctx:"NORA. – Nous voici là, l'un en face de l'autre.<br>HELMER. – Que veux-tu dire ?<span class='ref'>Henrik Ibsen, Maison de poupée, acte III, 1879.</span>",
+      options:["d'une pièce de théâtre.","d'un roman.","d'un poème.","d'une autobiographie."], cOut:2,
+      hint:"Cherche le mot « acte » dans la référence, et regarde les noms en majuscules.", expl:"« acte III » et les noms des personnages en majuscules (NORA, HELMER) : c'est une pièce de théâtre."},
+     {type:"qcm", q:"D'après la référence et la forme, ce texte est extrait :", ctx:"La rue assourdissante autour de moi hurlait.<br>Longue, mince, en grand deuil, douleur majestueuse,<span class='ref'>Charles Baudelaire, « À une passante », Les Fleurs du Mal, 1861.</span>",
+      options:["d'un poème.","d'un roman.","d'une pièce de théâtre.","d'une autobiographie."], cOut:3,
+      hint:"Regarde le début de chaque ligne : il y a toujours une majuscule.", expl:"Chaque ligne est un vers qui commence par une majuscule, et le titre est entre guillemets dans un recueil : c'est un poème."},
+     {type:"qcm", q:"D'après la référence, ce texte est extrait :", ctx:"M. de Rênal parlait politique avec colère : deux ou trois industriels de Verrières devenaient décidément plus riches que lui…<span class='ref'>Stendhal, Le Rouge et le Noir, 1830.</span>",
+      options:["d'un roman.","d'une pièce de théâtre.","d'un poème.","d'une autobiographie."], cOut:2,
+      hint:"Le texte raconte une histoire avec des personnages (M. de Rênal). Il n'y a ni vers ni « acte ».", expl:"Un récit avec des personnages inventés, sans vers ni acte : c'est un roman."},
+     {type:"qcm", q:"D'après la référence, ce texte est extrait :", ctx:"J'avais marqué le temps de mon départ d'Amiens. Hélas ! que ne le marquais-je un jour plus tôt !<span class='ref'>L'Abbé Prévost, Histoire du chevalier Des Grieux et de Manon Lescaut.</span>",
+      options:["d'un roman.","d'une autobiographie.","d'une pièce de théâtre.","d'un poème."], cOut:3,
+      hint:"Qui dit « je » ? Regarde le titre : c'est l'histoire du chevalier Des Grieux, pas celle de l'Abbé Prévost.", expl:"Le « je » est le chevalier Des Grieux, un personnage inventé (il est dans le titre), pas l'auteur. C'est donc un roman, même s'il est écrit à la 1re personne."},
+     {type:"qcm", q:"D'après la référence et la forme, ce texte est extrait :", ctx:"– Est-ce toi, Jérôme ? […]<br>– Pourquoi te cachais-tu ? me dit-elle.<span class='ref'>André Gide, La Porte étroite, 1909.</span>",
+      options:["d'un roman.","d'une pièce de théâtre.","d'un poème.","d'une autobiographie."], cOut:2,
+      hint:"Il y a des tirets, mais regarde « me dit-elle » : quelqu'un raconte la scène.", expl:"Des tirets et « me dit-elle » : un narrateur raconte et rapporte un dialogue. Au théâtre, il n'y a ni « dit-elle » ni narrateur. C'est un roman."},
+     {type:"reflect", q:"Pour l'item précédent, qu'est-ce qui t'a aidé(e) ? Choisis, puis dis-le à voix haute : « J'ai trouvé parce que… »", cues:["les tirets","« me dit-elle »","la référence","le titre"]},
+     {type:"qcm", q:"D'après la référence, ce texte est extrait :", ctx:"Je forme une entreprise qui n'eut jamais d'exemple et dont l'exécution n'aura point d'imitateur.<span class='ref'>Jean-Jacques Rousseau, Les Confessions, livre I.</span>",
+      options:["d'une autobiographie.","d'un roman.","d'une pièce de théâtre.","d'un poème."], cOut:3,
+      hint:"Dans des « Confessions », l'auteur parle de lui-même.", expl:"« Les Confessions » : Rousseau raconte sa propre vie. C'est une autobiographie."},
+     {type:"defi", q:"Défi : explique en une phrase pourquoi un texte à la 1re personne n'est pas toujours une autobiographie.", model:"Le « je » peut être un personnage inventé, comme le chevalier Des Grieux chez Prévost : c'est alors un roman. On parle d'autobiographie seulement quand l'auteur raconte sa propre vie."}
+    ]},
+  { id:"1-2", titre:"Séance 2 · Un terme ou une phrase ?", texte:true,
+    regle:"<b>Un terme</b> = un mot ou un petit groupe de mots : <i>sa main</i>, <i>baisers passionnés</i>.<br><b>Une phrase</b> = une majuscule, un verbe conjugué, un point.<br>Quand on te demande de <b>relever des termes</b>, tu ne recopies pas la phrase entière.",
+    items:[
+     {type:"qcm", q:"« L'obscurité cachait tous ses mouvements. » (l. 5) C'est :", options:["une phrase.","un terme."], hint:"Cherche le verbe et le point.", expl:"Il y a une majuscule, un verbe conjugué (cachait) et un point : c'est une phrase."},
+     {type:"qcm", q:"« ses lèvres » (l. 8) C'est :", options:["un terme.","une phrase."], hint:"Y a-t-il un verbe ?", expl:"Deux mots, sans verbe : c'est un terme."},
+     {type:"qcm", q:"« Mme de Rênal frémit. » (l. 9) C'est :", options:["une phrase.","un terme."], hint:"Même courte, cherche le verbe : « frémit ».", expl:"C'est court, mais il y a un verbe conjugué (frémit) et un point : c'est une phrase."},
+     {type:"reflect", q:"Comment as-tu reconnu la phrase ? Choisis, puis dis-le à voix haute : « J'ai trouvé parce que j'ai vu… »", cues:["la majuscule","le verbe conjugué","le point","la longueur"]},
+     {type:"qcm", q:"« baisers passionnés » (l. 13) C'est :", options:["un terme.","une phrase."], hint:"Y a-t-il un verbe conjugué ?", expl:"Un nom et un adjectif, sans verbe : c'est un terme."},
+     {type:"tap", q:"Touche seulement les <b>termes</b> qui désignent une partie du corps (l. 7-8).",
+      segs:[{t:"il"},{t:"approcha"},{t:"sa joue",ok:1},{t:"de"},{t:"ce joli bras",ok:1},{t:", il osa y appliquer"},{t:"ses lèvres",ok:1}],
+      hint:"Il y en a trois. Ne touche pas les groupes qui contiennent un verbe.",
+      expl:"Les termes du corps sont : sa joue, ce joli bras, ses lèvres. « approcha » et « il osa y appliquer » ne sont pas des termes du corps."},
+     {type:"tap", q:"Touche seulement le <b>terme</b> qui parle d'amour (l. 12-13).",
+      segs:[{t:"Julien"},{t:"couvrait"},{t:"la main"},{t:"qu'on lui avait laissée"},{t:"de"},{t:"baisers passionnés",ok:1}],
+      hint:"Cherche deux mots qui disent ce que Julien donne à la main.", expl:"« baisers passionnés » est le terme de l'amour. On relève le terme seul, pas toute la phrase."},
+     {type:"defi", q:"Défi : à l'examen, pour relever le champ lexical du couple, un élève a écrit « Nora et Torvald Helmer sont mariés depuis huit ans ». Pourquoi sa réponse ne convient-elle pas ?", model:"Il a recopié une phrase entière, avec un verbe conjugué. Il fallait relever seulement le terme « mariés »."}
+    ]},
+  { id:"1-3", titre:"Séance 3 · Relever et nommer un champ lexical", texte:true,
+    regle:"<b>Un champ lexical</b> = des mots qui parlent de la même idée.<br>1. On <b>relève</b> les mots du texte.<br>2. On <b>nomme</b> l'idée qui les rassemble, avec un mot qui n'est pas forcément dans le texte : <i>main, bras, joue → le corps</i>.",
+    items:[
+     {type:"tap", q:"Touche tous les termes qui désignent une <b>partie du corps</b> (l. 5-8).",
+      segs:[{t:"Il osa placer"},{t:"sa main",ok:1},{t:"très près du"},{t:"joli bras",ok:1},{t:", que"},{t:"la robe"},{t:"laissait à découvert. Il fut troublé,"},{t:"sa pensée"},{t:"ne fut plus à lui, il approcha"},{t:"sa joue",ok:1},{t:"de"},{t:"ce joli bras",ok:1},{t:", il osa y appliquer"},{t:"ses lèvres",ok:1}],
+      hint:"Attention : la robe est un vêtement, la pensée n'est pas une partie du corps.", expl:"Les termes du corps : sa main, joli bras, sa joue, ce joli bras, ses lèvres. « la robe » est un vêtement, « sa pensée » n'est pas une partie du corps."},
+     {type:"qcm", q:"main, bras, joue, lèvres : quel nom donner à ce champ lexical ?", options:["le corps","la beauté","la nuit","le vêtement"], cOut:2,
+      hint:"Ces mots désignent tous des parties de…", expl:"Ce sont des parties du corps : c'est le champ lexical du corps."},
+     {type:"reflect", q:"Comment as-tu trouvé le nom du champ lexical ? Dis-le à voix haute : « J'ai trouvé parce que… »", cues:["tous les mots sont des parties de quelque chose","j'ai cherché un mot plus général","j'ai éliminé les autres réponses"]},
+     {type:"qcm", q:"baisers passionnés, rêverie douce, pouvoir de la beauté : quel nom donner à ce champ lexical ?", options:["l'amour","la politique","la colère","la nature"], cOut:1,
+      hint:"Que ressent Julien quand il pense à ces mots ?", expl:"Ces termes expriment ce que ressent Julien : c'est le champ lexical de l'amour."},
+     {type:"qcm", q:"politique, élections, Jacobins (l. 1-12) : quel nom donner à ce champ lexical ?", options:["la politique","l'argent","la colère","la ville"], cOut:3,
+      hint:"« riches » pourrait faire penser à l'argent, mais regarde les trois mots donnés.", expl:"politique, élections, Jacobins : c'est le champ lexical de la politique. « l'argent » est un piège : il vient du mot « riches », qui n'est pas dans la liste."},
+     {type:"open", q:"Relève deux termes du champ lexical de l'amour dans les lignes 13 à 18.", hint:"Cherche ce que Julien donne, ce qu'il ressent et comment il tient la main.",
+      model:"Deux termes parmi : baisers passionnés (l. 13), le pouvoir de la beauté (l. 16), une rêverie vague et douce (l. 16-17), pressant doucement (l. 17). Ce sont des termes, pas des phrases entières."},
+     {type:"defi", q:"Défi : M. de Rênal parle de politique pendant que Julien pense à l'amour. Que montre cette opposition des deux champs lexicaux ?", model:"Le mari est occupé par ses élections et par l'argent des autres : il ne voit pas ce qui se passe à quatre pas de lui. Pendant ce temps, Julien et Mme de Rênal vivent l'amour."}
+    ]},
+  { id:"1-4", titre:"Séance 4 · Le nom récurrent", texte:true,
+    regle:"<b>Un nom récurrent</b> revient plusieurs fois dans le texte. Il montre ce qui compte ou comment l'histoire avance.<br>On relève <b>le nom</b>, puis on dit <b>ce qu'il montre</b>.",
+    items:[
+     {type:"qcm", q:"Quel nom commun revient quatre fois dans le texte ?", options:["main","bras","robe","chaise"], cOut:3,
+      hint:"Regarde les lignes 6, 10, 12 et 17.", expl:"« main » revient quatre fois (l. 6, 10, 12, 17). « bras » ne revient que deux fois : c'est le piège."},
+     {type:"tap", q:"Touche chaque fois que le nom <b>main</b> apparaît dans ces passages.",
+      segs:[{t:"Il osa placer"},{t:"sa main",ok:1},{t:"très près du"},{t:"joli bras",nb:1},{t:"(l. 5-6) …"},{t:"elle se hâta de donner"},{t:"sa main",ok:1},{t:"à Julien (l. 9-10) …"},{t:"Julien couvrait"},{t:"la main",ok:1},{t:"de baisers (l. 12-13) …"},{t:"pressant doucement"},{t:"cette main",ok:1},{t:"(l. 17)"}],
+      hint:"Il y en a quatre. Ne touche pas « joli bras ».", expl:"sa main (l. 6), sa main (l. 10), la main (l. 12), cette main (l. 17)."},
+     {type:"qcm", q:"Suis la main dans le texte : Julien la place près du bras, puis la couvre de baisers, puis la presse doucement. Ce nom récurrent montre que :", options:["Julien ose de plus en plus.","Julien a peur du mari.","Julien veut quitter la maison.","Julien s'intéresse à la politique."], cOut:3,
+      hint:"Compare la première et la dernière fois où la main apparaît.", expl:"À chaque fois, Julien va plus loin : il ose de plus en plus. C'est son audace, comme le dit le titre du manuel, « L'audace de Julien »."},
+     {type:"reflect", q:"Comment as-tu trouvé ? Dis-le à voix haute : « J'ai trouvé parce que… »", cues:["j'ai comparé le début et la fin","j'ai suivi le mot dans le texte","j'ai éliminé les mauvaises réponses"]},
+     {type:"qcm", q:"Le verbe « oser » revient deux fois (l. 5 et l. 8 : « il osa »). Il montre que Julien :", options:["prend un risque.","reste très calme.","obéit au mari.","parle de politique."], cOut:3,
+      hint:"Oser, c'est faire quelque chose de difficile ou de dangereux.", expl:"« Oser », c'est prendre un risque : le mari est à quatre pas."},
+     {type:"open", q:"Relève le nom récurrent qui désigne une partie du corps de Mme de Rênal et dis ce qu'il montre.", hint:"Commence ta réponse par : « Le nom récurrent est … ; il montre que … »",
+      model:"Le nom récurrent est « main ». Il montre que Julien ose de plus en plus : il place sa main près du bras, couvre la main de baisers, puis presse doucement cette main."},
+     {type:"defi", q:"Défi : à l'examen, « poupée » était le nom récurrent qui désignait Nora. Quel point commun vois-tu avec « main » dans ce texte ?", model:"Dans les deux textes, le nom qui revient montre l'idée principale : « poupée » montre que Nora était traitée comme un jouet, « main » montre l'audace de Julien qui avance pas à pas."}
+    ]},
+  { id:"1-5", titre:"Bonus · Révision et langue", texte:false, bonus:true,
+    regle:"<b>Avec « je », le verbe se termine par -s ou -x, jamais par -t.</b><br>je veux · je peux · je fais · je lis · je dis<br>(Mais : il veut, il fait, il lit.)",
+    items:[
+     {type:"qcm", q:"Révision : « Jean Racine, Andromaque, acte IV, scène 5 ». Ce texte est extrait :", options:["d'une pièce de théâtre.","d'un roman.","d'un poème.","d'une autobiographie."], cOut:2, hint:"acte, scène…", expl:"« acte IV, scène 5 » : c'est une pièce de théâtre."},
+     {type:"qcm", q:"Révision : « sa joue » est :", options:["un terme.","une phrase."], hint:"Y a-t-il un verbe ?", expl:"Deux mots sans verbe : un terme."},
+     {type:"qcm", q:"Je ____ réussir mon examen.", options:["veux","veut"], hint:"Avec « je » : -x.", expl:"je veux (avec -x). « il veut » s'écrit avec -t."},
+     {type:"qcm", q:"Je ____ semblant de comprendre.", options:["fais","fait"], hint:"Avec « je » : -s.", expl:"je fais (avec -s). À l'examen, on a vu « je faisait » : c'est une erreur."},
+     {type:"qcm", q:"Je ____ le texte deux fois avant de répondre.", options:["lis","lit"], hint:"Avec « je » : -s.", expl:"je lis (avec -s). « il lit » s'écrit avec -t."}
+    ]}
+ ]},
+ { n:2, titre:"Relever exactement : groupe verbal et modalisateur", dates:"21 – 25 décembre", seances:[] },
+ { n:3, titre:"Les référents des pronoms", dates:"28 décembre – 1er janvier", seances:[] },
+ { n:4, titre:"Types de phrases et image d'un personnage", dates:"4 – 8 janvier", seances:[] },
+ { n:5, titre:"Interpréter à partir du texte", dates:"11 – 15 janvier", seances:[] },
+ { n:6, titre:"Production écrite : partir du sujet", dates:"18 – 22 janvier", seances:[] }
+];
+
+/* ============ ÉTAT ============ */
+let S = load();
+let cur = null; // séance en cours
+function load(){ try{ const d=JSON.parse(localStorage.getItem(STORE_KEY)); if(d&&typeof d==="object") return Object.assign({nom:null,done:{}},d); }catch(e){} return {nom:null,done:{}}; }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){} }
+function groupe(){ const e=ELEVES.find(x=>x.nom===S.nom); return e?e.g:"B"; }
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function strip(h){ const d=document.createElement("div"); d.innerHTML=h; return d.textContent||""; }
+function today(){ const d=new Date(); return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0"); }
+
+/* ============ ÉCRANS ============ */
+function header(title, back){
+  $("htitle").textContent = title;
+  const b=$("hbtn");
+  if(back){ b.style.display="block"; b.textContent=back.label; b.onclick=back.fn; } else b.style.display="none";
+}
+function screenNom(){
+  header("Remédiation – Français CS2LH");
+  let h=`<div class="card"><h2>Bonjour !</h2><p>Choisis ton nom pour commencer. Tu travailles 15 minutes, 5 jours par semaine.</p></div><div class="card">`;
+  ELEVES.forEach((e,i)=>{ h+=`<button class="btn light" onclick="choisir(${i})">${esc(e.nom)}</button>`; });
+  h+=`</div>`; $("app").innerHTML=h; window.scrollTo(0,0);
+}
+function choisir(i){ S.nom=ELEVES[i].nom; save(); screenMenu(); }
+function screenMenu(){
+  header("Bonjour "+S.nom.split(" ")[0]+" !", {label:"Changer", fn:()=>{S.nom=null;save();screenNom();}});
+  let stars=Object.keys(S.done).length;
+  let h=`<div class="card center"><div class="big">⭐ ${stars}</div><div class="small">séance${stars>1?"s":""} terminée${stars>1?"s":""}</div></div>`;
+  SEMAINES.forEach(w=>{
+    const open=w.seances.length>0;
+    h+=`<div class="card ${open?"":"lock"}"><span class="tag">Semaine ${w.n} · ${w.dates}</span><h3>${esc(w.titre)}</h3>`;
+    if(!open){ h+=`<p class="small">🔒 Bientôt disponible</p>`; }
+    w.seances.forEach(s=>{
+      const d=S.done[s.id];
+      h+=`<div class="seance" onclick="startSeance('${s.id}')"><div class="t">${esc(s.titre)}${s.bonus?" <small>facultative</small>":""}${d?`<small>Fait le ${d.date} · ${d.score}/${d.total}</small>`:""}</div><div class="star">${d?"⭐":"▶️"}</div></div>`;
+    });
+    h+=`</div>`;
+  });
+  $("app").innerHTML=h; window.scrollTo(0,0);
+}
+function findSeance(id){ for(const w of SEMAINES) for(const s of w.seances) if(s.id===id) return {w,s}; }
+function startSeance(id){
+  const {w,s}=findSeance(id); const g=groupe();
+  const items=s.items.filter(it=>it.type!=="defi"||g==="A");
+  cur={w,s,g,items,i:-1,score:0,total:items.filter(it=>it.type!=="reflect").length,log:[]};
+  screenRegle();
+}
+function exitBtn(){ return {label:"Quitter", fn:()=>{ if(confirm("Quitter la séance ? Ta progression dans cette séance ne sera pas enregistrée.")) screenMenu(); }}; }
+function textBtn(){ return cur.s.texte?`<button class="btn light center" style="text-align:center" onclick="openText()">📖 Voir le texte</button>`:""; }
+function screenRegle(){
+  header(cur.s.titre.split("·")[0].trim(), exitBtn());
+  let h=`<div class="card"><span class="tag">Semaine ${cur.w.n}</span><h2>${esc(cur.s.titre.split("·")[1]||cur.s.titre)}</h2><div class="rule">${cur.s.regle}</div></div>`;
+  if(cur.s.texte){ h+=`<div class="card"><p>Aujourd'hui, tu travailles sur un extrait de roman. Lis-le une fois avant de commencer.</p>${textBtn()}</div>`; }
+  h+=`<button class="btn main" onclick="next()">C'est parti !</button>`;
+  $("app").innerHTML=h; window.scrollTo(0,0);
+}
+function progressBar(){ const p=Math.round(100*(cur.i)/cur.items.length); return `<div class="progress"><div style="width:${p}%"></div></div>`; }
+function next(){ cur.i++; if(cur.i>=cur.items.length) return screenFin(); renderItem(); }
+
+function hintBlock(it){
+  if(!it.hint) return "";
+  if(cur.g==="C") return `<div class="hint">💡 ${it.hint}</div>`;
+  return `<div id="hintZone"><button class="btn light" style="text-align:center" onclick="showHint()">💡 Voir un indice</button></div>`;
+}
+function renderItem(){
+  const it=cur.items[cur.i];
+  header(cur.s.titre.split("·")[0].trim()+" · "+(cur.i+1)+"/"+cur.items.length, exitBtn());
+  let h=progressBar()+`<div class="card">`;
+  if(it.type==="qcm"){
+    let opts=it.options.map((o,k)=>({o,k}));
+    if(cur.g==="C" && it.cOut!==undefined && it.options.length>2) opts=opts.filter(x=>x.k!==it.cOut);
+    it._opts=shuffle(opts); it._sel=null;
+    h+=`<h3>${it.q}</h3>${it.ctx?`<div class="ctx">${it.ctx}</div>`:""}`;
+    it._opts.forEach((x,j)=>{ h+=`<button class="btn opt" id="o${j}" onclick="selOpt(${j})">${esc(x.o)}</button>`; });
+    h+=hintBlock(it)+`<div id="fb"></div><button class="btn main" id="go" onclick="checkQcm()" disabled>Vérifier</button>`;
+  } else if(it.type==="tap"){
+    it._sel=new Set();
+    const q=(cur.g==="C"&&it.q2)?it.q2:it.q;
+    h+=`<h3>${q}</h3><div class="ctx">`;
+    it.segs.forEach((sg,j)=>{ h+= `<span class="seg" id="s${j}" onclick="tapSeg(${j})">${esc(sg.t)}</span> `; });
+    h+=`</div>`+hintBlock(it)+`<div id="fb"></div><button class="btn main" id="go" onclick="checkTap()">Vérifier</button>`;
+  } else if(it.type==="open"||it.type==="defi"){
+    h+=(it.type==="defi"?`<span class="tag">🏆 Défi</span>`:"")+`<h3>${it.q}</h3>`+(it.type==="open"?hintBlock(it):"")+
+       `<textarea id="ta" placeholder="Écris ta réponse ici…"></textarea><div id="fb"></div><button class="btn main" id="go" onclick="showModel()">Voir la réponse modèle</button>`;
+  } else if(it.type==="reflect"){
+    h+=`<span class="tag">🗣️ Comment j'ai trouvé ?</span><h3>${it.q}</h3>`;
+    it.cues.forEach((c,j)=>{ h+=`<button class="btn opt" id="c${j}" onclick="this.classList.toggle('sel')">${esc(c)}</button>`; });
+    h+=`<p class="small">Il n'y a pas de bonne ou de mauvaise réponse : l'important est de le dire.</p><button class="btn main" onclick="logReflect()">Continuer</button>`;
+  }
+  h+=`</div>`+textBtn();
+  $("app").innerHTML=h; window.scrollTo(0,0);
+}
+function showHint(){ const it=cur.items[cur.i]; $("hintZone").innerHTML=`<div class="hint">💡 ${it.hint}</div>`; }
+function selOpt(j){ const it=cur.items[cur.i]; it._sel=j; it._opts.forEach((_,k)=>$("o"+k).classList.toggle("sel",k===j)); $("go").disabled=false; }
+function checkQcm(){
+  const it=cur.items[cur.i]; const ok=it._opts[it._sel].k===0;
+  it._opts.forEach((x,k)=>{ const b=$("o"+k); b.disabled=true; if(x.k===0) b.classList.add("ok"); else if(k===it._sel) b.classList.add("ko"); });
+  if(ok) cur.score+=1;
+  cur.log.push({q:strip(it.q)+(it.ctx?" ["+strip(it.ctx)+"]":""), rep:it._opts[it._sel].o, bonne:it.options[0], ok, expl:it.expl});
+  feedback(ok,it.expl);
+}
+function tapSeg(j){ const it=cur.items[cur.i]; if(it._done) return; if(it._sel.has(j)) it._sel.delete(j); else it._sel.add(j); $("s"+j).classList.toggle("sel"); }
+function checkTap(){
+  const it=cur.items[cur.i]; it._done=true;
+  let good=0,bad=0,need=0;
+  it.segs.forEach((sg,j)=>{ const el=$("s"+j); el.classList.remove("sel");
+    if(sg.ok){ need++; if(it._sel.has(j)){good++;el.classList.add("ok");} else el.classList.add("miss"); }
+    else if(it._sel.has(j)){ bad++; el.classList.add("ko"); } });
+  const ok=(good===need&&bad===0); let pts=ok?1:(good>=need/2&&bad===0?0.5:0);
+  cur.score+=pts;
+  cur.log.push({q:strip(it.q), rep:[...it._sel].map(j=>it.segs[j].t).join(" / ")||"(rien)", bonne:it.segs.filter(s=>s.ok).map(s=>s.t).join(" / "), ok, expl:it.expl});
+  feedback(ok,it.expl+(pts===0.5?" (Tu en as trouvé une partie : bien !)":""), pts===0.5);
+}
+function feedback(ok,expl,half){
+  $("fb").innerHTML=`<div class="fb ${ok?"ok":"ko"}"><b>${ok?pick(BRAVO):(half?"Tu y es presque !":pick(COURAGE))}</b><br>${expl}</div>`;
+  const go=$("go"); go.textContent="Continuer ➜"; go.disabled=false; go.onclick=next;
+  go.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function showModel(){
+  const it=cur.items[cur.i]; const rep=$("ta").value.trim();
+  $("ta").readOnly=true;
+  $("fb").innerHTML=`<div class="model"><b>Réponse modèle :</b><br>${esc(it.model)}</div><p><b>Ta réponse ressemble-t-elle au modèle ?</b></p><div class="row"><button class="btn opt" onclick="selfEval(1)">Oui</button><button class="btn opt" onclick="selfEval(0.5)">En partie</button><button class="btn opt" onclick="selfEval(0)">Non</button></div>`;
+  $("go").style.display="none";
+  it._rep=rep;
+}
+function selfEval(p){
+  const it=cur.items[cur.i]; cur.score+=p;
+  cur.log.push({q:strip(it.q), rep:it._rep||"(pas de réponse)", bonne:it.model, ok:p===1, expl:"Auto-évaluation : "+(p===1?"oui":p===0.5?"en partie":"non")});
+  $("fb").innerHTML+=`<div class="fb ok"><b>${p===1?pick(BRAVO):"Merci d'avoir été honnête : relis le modèle, c'est comme ça qu'on progresse."}</b></div><button class="btn main" onclick="next()">Continuer ➜</button>`;
+  document.querySelectorAll(".row .btn").forEach(b=>b.disabled=true);
+}
+function logReflect(){ next(); }
+function screenFin(){
+  const sc=String(Math.round(cur.score*100)/100).replace('.',','), tot=cur.total, d=today();
+  S.done[cur.s.id]={score:sc,total:tot,date:d}; save();
+  const code=`${cur.s.titre.split("·")[0].trim()} (sem. ${cur.w.n}) · ${S.nom} · ${sc}/${tot} · ${d}`;
+  cur.code=code;
+  header("Séance terminée !", {label:"Menu", fn:screenMenu});
+  const ratio=cur.score/tot;
+  const msg=ratio>=0.8?"Magnifique travail !":ratio>=0.5?"Bon travail, tu progresses !":"Bravo d'être allé(e) jusqu'au bout. Relis le corrigé, et la prochaine séance ira mieux !";
+  $("app").innerHTML=`<div class="card center"><div class="big">⭐</div><h2>${msg}</h2><p style="font-size:24px"><b>${sc} / ${tot}</b></p></div>
+  <div class="card"><h3>1. Envoie ce code à ta professeure sur WhatsApp</h3><div class="code" id="code">${esc(code)}</div><button class="btn main" onclick="copier()">📋 Copier le code</button><div id="cp" class="small center"></div></div>
+  <div class="card"><h3>2. Garde ton corrigé</h3><button class="btn light" style="text-align:center" onclick="pdf()">📄 Télécharger le corrigé (PDF)</button><div id="pdfz" class="small center"></div></div>
+  <button class="btn main" onclick="screenMenu()">Retour au menu</button>`;
+  window.scrollTo(0,0);
+}
+function copier(){
+  const t=cur.code;
+  const ok=()=>{$("cp").textContent="Code copié ! Colle-le dans WhatsApp.";};
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok,fallback); } else fallback();
+  function fallback(){ try{ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); ok(); }catch(e){ $("cp").textContent="Appuie longuement sur le code pour le copier."; } }
+}
+function pdf(){
+  try{
+    const { jsPDF } = window.jspdf; const doc=new jsPDF({unit:"mm",format:"a4"});
+    let y=15; const W=180;
+    const line=(txt,size,bold)=>{ doc.setFont("helvetica",bold?"bold":"normal"); doc.setFontSize(size);
+      const ls=doc.splitTextToSize(txt,W); ls.forEach(l=>{ if(y>280){doc.addPage();y=15;} doc.text(l,15,y); y+=size*0.45; }); };
+    line("Remédiation – Français CS2LH – Lycée public d'Abbassieh",13,true);
+    line(cur.s.titre+" (semaine "+cur.w.n+")",12,true);
+    line("Élève : "+S.nom+"   ·   Score : "+cur.code.split("·")[2].trim()+"   ·   "+today(),11,false); y+=3;
+    line("La règle",12,true); line(strip(cur.s.regle.replace(/<br>/g,"\n")),11,false); y+=3;
+    cur.log.forEach((r,k)=>{ line((k+1)+". "+r.q,11,true); line("Ta réponse : "+r.rep+(r.ok?"  (juste)":""),11,false); line("Bonne réponse : "+r.bonne,11,false); line(r.expl,10,false); y+=3; });
+    const blob=doc.output("blob"); const url=URL.createObjectURL(blob);
+    const a=document.createElement("a"); a.href=url; a.download="corrige-"+cur.s.id+".pdf"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    $("pdfz").innerHTML=`Si le téléchargement ne démarre pas : <a href="${url}" target="_blank">ouvrir le corrigé</a>`;
+  }catch(e){ $("pdfz").textContent="Le PDF n'a pas pu être créé (vérifie ta connexion internet)."; }
+}
+function openText(){
+  const t=cur.w.texte; let h=`<p class="small"><i>${esc(t.chapeau)}</i></p><div class="lines">`;
+  t.lignes.forEach((l,k)=>{ h+=`<p><span class="n">${k+1}</span><span>${esc(l)}</span></p>`; });
+  h+=`</div><p class="small"><i>${esc(t.ref)}</i></p><div class="notes">${esc(t.notes)}</div>`;
+  $("viewerBody").innerHTML=h; $("viewer").style.display="block";
+}
+function closeText(){ $("viewer").style.display="none"; }
+
+/* ============ DÉMARRAGE ============ */
+if(S.nom && ELEVES.some(e=>e.nom===S.nom)) screenMenu(); else screenNom();
+</script>
+</body>
+</html>
