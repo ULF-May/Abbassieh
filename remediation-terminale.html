@@ -59,7 +59,7 @@ textarea{width:100%;min-height:90px;font:16px Lexend,sans-serif;padding:10px;bor
 .text{font-size:16px;line-height:1.65}
 .text p{margin:0 0 10px;text-indent:1.2em}
 .note{font-size:13px;color:var(--soft)}
-</style>
+.comp{list-style:none;padding:0;margin:14px 0}.comp li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;margin-bottom:8px}.comp .cok{background:#e8f6ee}.comp .crev{background:#fff4e0}.code{user-select:all;-webkit-user-select:all}</style>
 </head>
 <body>
 <header>
@@ -75,7 +75,7 @@ const ELEVES={"Roukaya":"A","Ali Assaf":"A","Zahraa Mokaddem":"A","Zahraa Zalzal
 "Mohamad Maatouk":"C","Jawad":"C","Hussein Dor":"C"};
 
 const SEANCES=[
-{id:"s1",sem:1,titre:"Nom, adjectif, verbe ou adverbe ?",obj:"Reconnaître la classe d'un mot et trouver le nom qu'un adjectif qualifie.",
+{id:"s1",comp:[{"l": "Reconnaître un nom, un adjectif, un verbe, un adverbe", "c": "classe des mots", "i": [0, 1, 2, 3, 4, 5], "x": "Fais le test : si tu peux mettre « un » ou « le » devant, c'est un nom ; si le mot se conjugue, c'est un verbe ; s'il ne change jamais, c'est un adverbe."}, {"l": "Trouver le nom qu'un adjectif qualifie", "c": "nom qualifié", "i": [6, 7, 8, 9], "x": "Pour trouver le nom qualifié, demande-toi : qui est [adjectif] ? Puis vérifie l'accord : le nom a le même genre et le même nombre."}, {"l": "Accorder le verbe avec son sujet", "c": "accord sujet-verbe", "i": [10, 11, 12], "x": "Pour l'accord, demande-toi d'abord : « Qui fait l'action ? ». Puis ignore les mots placés entre le sujet et le verbe."}],sem:1,titre:"Nom, adjectif, verbe ou adverbe ?",obj:"Reconnaître la classe d'un mot et trouver le nom qu'un adjectif qualifie.",
  regle:["<b>Nom</b> : on peut mettre <i>un, une, le, la</i> devant (une calamité).","<b>Adjectif</b> : il donne une qualité à un nom (une période <i>merveilleuse</i>).","<b>Verbe</b> : il se conjugue (ils émerveillent, il émerveillait).","<b>Adverbe</b> : il ne change jamais ; souvent en <i>-ment</i> (massivement)."],
  src:"Phrases tirées du livret, révision n°3 (parfois raccourcies).",
  meta:9,
@@ -96,7 +96,7 @@ const SEANCES=[
  ],
  expliqueA:{q:"Explique en une phrase comment tu sais que « jeunes » est un adjectif dans « les jeunes enfants », mais un nom dans « les jeunes ont tout ».",m:"Dans « les jeunes enfants », « jeunes » est placé devant le nom « enfants » et lui donne une qualité : c'est un adjectif. Dans « les jeunes ont tout », il est seul après le déterminant et il est sujet du verbe : c'est un nom."}
 },
-{id:"s2",sem:1,titre:"Anaphore, parallélisme, antithèse ou addition ?",obj:"Ne plus confondre quatre procédés proches.",
+{id:"s2",comp:[{"l": "Reconnaître l'anaphore et le parallélisme", "c": "anaphore/parallélisme", "i": [0, 1, 2], "x": "Même mot au début de chaque groupe : anaphore. Mots différents mais même moule de phrase : parallélisme."}, {"l": "Distinguer l'antithèse et l'addition", "c": "antithèse/addition", "i": [3, 4, 5, 6], "x": "Avant de répondre, demande-toi si les deux idées sont contraires (antithèse) ou si elles s'ajoutent (addition). Attention : « mais aussi » ajoute, il n'oppose pas."}, {"l": "Accorder le verbe avec son sujet", "c": "accord sujet-verbe", "i": [7, 8, 9], "x": "Pour l'accord, demande-toi d'abord : « Qui fait l'action ? ». Puis ignore les mots placés entre le sujet et le verbe."}],sem:1,titre:"Anaphore, parallélisme, antithèse ou addition ?",obj:"Ne plus confondre quatre procédés proches.",
  regle:["<b>Anaphore</b> : le <i>même mot</i> revient au début (tellement plus…, tellement plus…).","<b>Parallélisme</b> : la <i>même construction</i> revient, avec des mots différents.","<b>Antithèse</b> : deux idées <i>contraires</i> sont rapprochées (hier / demain).","<b>Addition</b> : on <i>ajoute</i> une idée (non seulement… mais aussi ; de plus). Ici, « mais » n'oppose pas !"],
  src:"Extraits du livret (Paillereau ; Hélie de Saint-Marc ; révision n°5) et phrases d'entraînement.",
  meta:5,
@@ -114,7 +114,7 @@ const SEANCES=[
  ],
  expliqueA:{q:"Explique pourquoi « non seulement… mais aussi » n'est pas une antithèse.",m:"Une antithèse rapproche deux idées contraires. Avec « non seulement… mais aussi », la deuxième idée ne contredit pas la première : elle s'y ajoute. C'est donc une addition, même si on y trouve le mot « mais »."}
 },
-{id:"s3",sem:1,titre:"Relever une structure en entier",obj:"Ne pas s'arrêter au premier morceau : un procédé se relève en entier.",
+{id:"s3",comp:[{"l": "Relever une structure en entier", "c": "relevé complet", "i": [0, 1, 2, 3], "x": "Avant de vérifier, relis tout le passage et cherche chaque morceau qui répète le même moule. Pour une opposition, prends toujours les deux côtés."}, {"l": "Accorder le verbe avec son sujet", "c": "accord sujet-verbe", "i": [4, 5, 6], "x": "Pour l'accord, demande-toi d'abord : « Qui fait l'action ? ». Puis ignore les mots placés entre le sujet et le verbe."}],sem:1,titre:"Relever une structure en entier",obj:"Ne pas s'arrêter au premier morceau : un procédé se relève en entier.",
  regle:["Un procédé, c'est ce qui <b>se répète</b> ou ce qui <b>s'oppose</b>.","Si tu ne relèves qu'un morceau, on ne voit ni la répétition ni l'opposition : le relevé est faux.","Touche <b>tous</b> les morceaux qui forment la structure, puis vérifie."],
  src:"Extraits du livret : révision n°5 ; Combaz (texte d'inférence 2) ; Hélie de Saint-Marc ; Avanzini (révision n°8).",
  meta:2,
@@ -129,7 +129,7 @@ const SEANCES=[
  ],
  expliqueA:{q:"Explique pourquoi il faut relever un parallélisme en entier.",m:"Le parallélisme repose sur la répétition d'une même construction. Si on n'en relève qu'une partie, on ne montre pas ce qui se répète, donc on ne prouve pas le procédé."}
 },
-{id:"s4",sem:1,facultative:1,titre:"Un vrai questionnaire",obj:"Réinvestir sur un extrait du livret, avec ses propres questions.",
+{id:"s4",comp:[{"l": "Relever dans le bon paragraphe", "c": "relevés", "i": [0, 1, 2], "x": "Avant de relever, entoure le paragraphe indiqué dans la question et cherche seulement dans cette zone."}, {"l": "Justifier l'emploi des guillemets", "c": "guillemets", "i": [3], "x": "Les guillemets autour d'un mot montrent souvent que l'auteur reprend les mots des autres sans les accepter : il prend ses distances."}],sem:1,facultative:1,titre:"Un vrai questionnaire",obj:"Réinvestir sur un extrait du livret, avec ses propres questions.",
  regle:["Lis le texte une fois en entier.","Pour chaque question, cherche d'abord dans le paragraphe indiqué.","Écris ta réponse, puis compare avec le corrigé et dis honnêtement si tu avais trouvé."],
  src:"Gabriel Paillereau, www.ephygie.com, mai 2013 (livret, texte d'inférence 1, 1er et 3e paragraphes).",
  texte:"<p>Depuis des années, l'été s'accompagne d'une pression médiatique prônant un corps parfait et des régimes miracles, instaurant une pression sociale sur l'apparence, « les autres », tellement plus beaux, tellement plus bronzés, tellement plus séduisants, ne cesseront de nous observer, de nous jauger, de nous railler, au point de nous ôter toute envie de nous montrer par peur du ridicule… Ce culte de la jeunesse s'est considérablement enrichi ces dernières années, sous l'empire du « bien manger », du « bien bouger », du « bien se détendre ».</p><p class='small'>[…]</p><p>Mais ce n'est pas ainsi, hélas, que raisonne notre Société « moderne » : jeune, il faut être jeune ou, tout au moins, le paraître. Passé un âge qui diminue d'année en année, on est « has been », on a été, on est… « vieux » ! La dérive « jeuniste » a des conséquences graves : au travail, elle se traduit par la mise à l'écart brutale et définitive de personnes de plus en plus âgées, sous le faux prétexte qu'en raison de leur « âge », elles sont « dépassées », sous-productives, non rentables…</p>",
@@ -238,25 +238,34 @@ function feedback(ok,it){
   document.getElementById('nx').onclick=next;
 }
 function end(){
-  const S=run.S,s=run.score,t=run.total;
-  const code=S.id.toUpperCase()+' · '+nom+' · '+(Number.isInteger(s)?s:s.toFixed(1))+'/'+t+' · '+today();
-  done[S.id]={date:today(),s:Number.isInteger(s)?s:+s.toFixed(1),t};LS.set('done',done);
+  const S=run.S,s=run.score,t=run.total,sf=Number.isInteger(s)?s:+s.toFixed(1);
+  const res=(S.comp||[]).map(c=>{const r=c.i.map(j=>run.log[j]).filter(Boolean);const n=r.filter(x=>x.ok).length;return {c,n,t:r.length,ok:r.length&&n/r.length>=.75}});
+  const rev=res.filter(r=>!r.ok).sort((a,b)=>a.n/a.t-b.n/b.t);
+  const code=S.id.toUpperCase()+' · '+nom+' · '+sf+'/'+t+' · '+today()+' · '+(rev.length?'À revoir : '+rev.map(r=>r.c.c).join(', '):'Tout réussi');
+  done[S.id]={date:today(),s:sf,t};LS.set('done',done);
   const msg=s/t>=.8?'Excellent travail !':s/t>=.5?'Bon travail, continue !':'Tu progresses. Refais la séance demain : ça marche vraiment.';
-  let h='<div class="card"><span class="tag">Résultat</span><div class="big">'+(Number.isInteger(s)?s:s.toFixed(1))+' / '+t+'</div><p>'+msg+'</p>';
-  if(groupe()==='A'&&S.expliqueA){h+='<div class="rule"><p class="q">Défi : '+esc(S.expliqueA.q)+'</p><textarea id="exA" placeholder="Ta réponse en une ou deux phrases"></textarea><div class="row"><button class="btn ghost" id="exB">Voir un modèle</button></div><div id="exM" class="model" hidden>'+esc(S.expliqueA.m)+'</div></div>'}
-  h+='<p class="q">Ton code à envoyer sur WhatsApp :</p><div class="code" id="code">'+esc(code)+'</div><div class="row"><button class="btn main" id="cp">Copier le code</button><button class="btn ghost" id="pdf">Corrigé en PDF</button><button class="btn ghost" id="hm">Retour aux séances</button></div><p id="msg" class="small"></p></div>';
+  const idx=SEANCES.indexOf(S),nxt=SEANCES[idx+1];
+  const conseil=rev.length?rev[0].c.x:(nxt?'Tout est réussi ! Passe à la séance suivante : « '+nxt.titre+' ».':'Tout est réussi ! Bravo, tu as fini les séances de la semaine.');
+  let h='<div class="card"><span class="tag">Ce que tu as fait</span><div class="big">'+sf+' / '+t+'</div><p>'+msg+'</p>';
+  h+='<ul class="comp">'+res.map(r=>'<li class="'+(r.ok?'cok':'crev')+'"><span>'+(r.ok?'✅':'🔁')+'</span><span><b>'+esc(r.c.l)+'</b><br><span class="small">'+(r.ok?'Je sais faire':'À revoir')+' · '+r.n+'/'+r.t+'</span></span></li>').join('')+'</ul>';
+  h+='<div class="rule"><p class="q">💡 Mon conseil pour toi</p><p>'+esc(conseil)+'</p></div>';
+  h+='<p class="q">Mon résultat à envoyer sur WhatsApp :</p><div class="code" id="code">'+esc(code)+'</div><div class="row"><button class="btn main" id="cp">Copier mon résultat</button></div><p id="msg" class="small"></p></div>';
+  if(groupe()==='A'&&S.expliqueA){h+='<div class="card"><div class="rule"><p class="q">Défi : '+esc(S.expliqueA.q)+'</p><textarea id="exA" placeholder="Ta réponse en une ou deux phrases"></textarea><div class="row"><button class="btn ghost" id="exB">Voir un modèle</button></div><div id="exM" class="model" hidden>'+esc(S.expliqueA.m)+'</div></div></div>'}
+  h+='<div class="row"><button class="btn ghost" id="pdf">Corrigé en PDF</button><button class="btn ghost" id="hm">Retour aux séances</button></div>';
   app.innerHTML=h;window.scrollTo(0,0);
   const exB=document.getElementById('exB');if(exB)exB.onclick=()=>{document.getElementById('exM').hidden=false;exB.remove()};
-  document.getElementById('cp').onclick=()=>{const m=document.getElementById('msg');try{navigator.clipboard.writeText(code).then(()=>m.textContent='Code copié. Colle-le dans WhatsApp.',()=>m.textContent='Recopie le code à la main.')}catch(e){m.textContent='Recopie le code à la main.'}};
+  const fallback=m=>{m.textContent='Copie impossible ici : appuie longtemps sur le résultat pour le sélectionner.'};
+  document.getElementById('cp').onclick=()=>{const m=document.getElementById('msg');try{navigator.clipboard.writeText(code).then(()=>m.textContent='Résultat copié. Colle-le dans WhatsApp et envoie-le à ta prof.',()=>fallback(m))}catch(e){fallback(m)}};
   document.getElementById('hm').onclick=home;
-  document.getElementById('pdf').onclick=()=>pdf(S,code);
+  document.getElementById('pdf').onclick=()=>{const m=document.getElementById('msg');pdf(S,code,res,conseil)};
 }
 const clean=s=>String(s).replace(/<[^>]+>/g,'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[–—]/g,'-').replace(/œ/g,'oe').replace(/Œ/g,'Oe').replace(/[💡✓]/g,'').replace(/ | /g,' ');
-function pdf(S,code){
+function pdf(S,code,res,conseil){
   const m=document.getElementById('msg');
   try{const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});let y=18;const X=15,W=180;
     const put=(t,o={})=>{doc.setFont('helvetica',o.b?'bold':(o.i?'italic':'normal'));doc.setFontSize(o.sz||10.5);for(const l of doc.splitTextToSize(clean(t),W-(o.ind||0))){if(y>282){doc.addPage();y=18}doc.text(l,X+(o.ind||0),y);y+=(o.sz||10.5)*.45}y+=o.g||1.5};
     put('Mon entraînement de français - '+S.titre,{b:1,sz:14});put(code,{g:4});
+    if(res&&res.length){put('Mon bilan',{b:1});res.forEach(r=>put((r.ok?'[OK] ':'[A revoir] ')+r.c.l+' ('+r.n+'/'+r.t+')',{ind:3,g:.8}));put('Conseil : '+conseil,{ind:3,i:1,g:4})}
     put('À retenir',{b:1});S.regle.forEach(r=>put('- '+r,{ind:3,g:.8}));y+=3;
     put('Corrigé',{b:1,g:2});
     S.items.forEach((it,i)=>{const q=it.t==='qcm'?it.s+' — '+it.q:(it.c&&it.t==='tap'?it.c:it.q);put((i+1)+'. '+q,{b:1,g:.6});
